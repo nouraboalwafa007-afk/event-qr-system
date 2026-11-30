@@ -272,7 +272,7 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
         <div class="row">
           <div class="field" style="flex:2"><label data-i18n="guestName">Name</label><input id="f-g-name" type="text"></div>
           <div class="field"><label data-i18n="ticketType">Ticket type</label><input id="f-g-type" type="text" list="type-list"><datalist id="type-list"></datalist></div>
-          <div class="field"><label data-i18n="phone">Phone</label><input id="f-g-phone" type="tel"></div>
+          <div class="field"><label data-i18n="phone">Phone</label><input id="f-g-phone" type="tel" required></div>
           <div class="field"><label data-i18n="companions">Companions</label><input id="f-g-comp" type="number" min="0" step="1" value="0"></div>
         </div>
         <button class="btn primary" id="btn-add-guest" data-i18n="addGuestBtn">Add guest</button>
@@ -461,15 +461,15 @@ const I18N = {
     ticketType: "Ticket type",
     addGuestBtn: "Add guest",
     bulkAdd: "Bulk add",
-    bulkHint: "One guest per line: Name, Ticket type, Phone, Companions (type, phone and companions optional)",
-    phone: "Phone",
+    bulkHint: "One guest per line: Name, Ticket type, Phone, Companions (phone required; type and companions optional)",
+    phone: "Phone *",
     companions: "Companions",
     bulkAddBtn: "Add all",
     guests: "Guests",
     confirmDeleteGuest: "Delete this guest?",
     addedCount: "guests added",
     importExcel: "Import from Excel",
-    importHint: "Excel or CSV file — columns: Name, Ticket type, Phone, Companions (first row = headers)",
+    importHint: "Excel or CSV file — columns: Name, Ticket type, Phone, Companions (first row = headers; phone is required)",
     importExcelBtn: "Choose file",
     importNeedsNet: "Excel import needs internet — the spreadsheet library did not load.",
     scanTitle: "Scan a ticket",
@@ -490,6 +490,8 @@ const I18N = {
     waSaveMsg: "Save message",
     waSaved: "Saved",
     waNoPhone: "No phone number for this guest.",
+    phoneRequired: "Phone number is required — WhatsApp sends to this number.",
+    skippedNoPhone: "skipped (no phone number)",
     msgCode: "Code",
     msgWarning: "Please do not share your code or QR anywhere except on the event day, or if requested by the organizers only.",
     at: "at",
@@ -562,15 +564,15 @@ I18N.ar = {
   ticketType: "نوع التذكرة",
   addGuestBtn: "إضافة الضيف",
   bulkAdd: "إضافة جماعية",
-  bulkHint: "ضيف في كل سطر: الاسم، نوع التذكرة، الموبايل، المرافقون (النوع والموبايل والمرافقون اختياري)",
+  bulkHint: "ضيف في كل سطر: الاسم، نوع التذكرة، الموبايل، المرافقون (الموبايل مطلوب؛ النوع والمرافقون اختياري)",
   companions: "المرافقون",
-  phone: "الموبايل",
+  phone: "الموبايل *",
   bulkAddBtn: "إضافة الكل",
   guests: "الضيوف",
   confirmDeleteGuest: "حذف هذا الضيف؟",
   addedCount: "ضيف اتضاف",
   importExcel: "استيراد من إكسل",
-  importHint: "ملف إكسل أو CSV — الأعمدة: الاسم، نوع التذكرة، الموبايل، المرافقون (أول صف = العناوين)",
+  importHint: "ملف إكسل أو CSV — الأعمدة: الاسم، نوع التذكرة، الموبايل، المرافقون (أول صف = العناوين؛ الموبايل مطلوب)",
   importExcelBtn: "اختر الملف",
   importNeedsNet: "استيراد إكسل يحتاج إنترنت — مكتبة الجداول لم تُحمّل.",
   scanTitle: "مسح تذكرة",
@@ -591,6 +593,8 @@ I18N.ar = {
   waSaveMsg: "حفظ الرسالة",
   waSaved: "تم الحفظ",
   waNoPhone: "مفيش رقم موبايل للضيف ده.",
+  phoneRequired: "رقم الموبايل مطلوب — الواتساب بيتبعت على الرقم ده.",
+  skippedNoPhone: "اتخطّوا (من غير رقم موبايل)",
   msgCode: "الكود",
   msgWarning: "يرجى عدم مشاركة الكود أو الـ QR الخاص بكم في أي مكان إلا يوم الحدث، أو إذا طُلب منكم ذلك من قبل المنظمين فقط.",
   at: "الساعة",
@@ -898,7 +902,8 @@ function compText(n) {
 
 async function addGuest(name, type, phone, comp) {
   const evId = state.currentEventId;
-  if (!evId || !name) return;
+  if (!evId || !name) return false;
+  if (!String(phone || "").trim()) return false;
   await FB.addDoc(FB.collection(FB.db, "events", evId, "guests"), {
     name: name.trim(),
     ticketType: (type || "").trim(),
@@ -909,6 +914,7 @@ async function addGuest(name, type, phone, comp) {
     checkedInAt: null,
     createdAt: FB.serverTimestamp()
   });
+  return true;
 }
 
 async function deleteGuest(id) {
@@ -1264,7 +1270,9 @@ $("tab-scan").onclick = () => switchTab("scan");
 $("btn-add-guest").onclick = async () => {
   const name = $("f-g-name").value.trim();
   if (!name) { alert(t("guestNeeded")); return; }
-  await addGuest(name, $("f-g-type").value, $("f-g-phone").value, $("f-g-comp").value);
+  const phone = $("f-g-phone").value.trim();
+  if (!phone) { alert(t("phoneRequired")); $("f-g-phone").focus(); return; }
+  await addGuest(name, $("f-g-type").value, phone, $("f-g-comp").value);
   $("f-g-name").value = ""; $("f-g-comp").value = "0";
 };
 $("import-excel").addEventListener("change", async e => {
@@ -1284,17 +1292,19 @@ $("import-excel").addEventListener("change", async e => {
     for (const k of Object.keys(row)) { if (keys.includes(normH(k))) return String(row[k] == null ? "" : row[k]); }
     return "";
   };
-  let n = 0;
+  let n = 0, skipped = 0;
   for (const row of rows) {
     const name = pick(row, ["name", "guest", "guest name", "الاسم", "اسم الضيف"]).trim();
     if (!name) continue;
-    await addGuest(name,
+    if (await addGuest(name,
       pick(row, ["ticket type", "type", "ticket", "نوع التذكرة", "النوع"]),
       pick(row, ["phone", "mobile", "tel", "الموبايل", "الهاتف", "رقم الموبايل"]),
-      pick(row, ["companions", "companion", "guests", "مرافقون", "المرافقون", "عدد المرافقين"]));
-    n++;
+      pick(row, ["companions", "companion", "guests", "مرافقون", "المرافقون", "عدد المرافقين"]))) n++;
+    else skipped++;
   }
-  if (n) alert(n + " " + t("addedCount"));
+  let msg = n ? n + " " + t("addedCount") : "";
+  if (skipped) msg += (msg ? ", " : "") + skipped + " " + t("skippedNoPhone");
+  if (msg) alert(msg);
 });
 $("btn-wa-save").onclick = async () => {
   const evId = state.currentEventId;
@@ -1307,14 +1317,17 @@ $("btn-wa-save").onclick = async () => {
 };
 $("btn-bulk-add").onclick = async () => {
   const lines = $("f-bulk").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let n = 0;
+  let n = 0, skipped = 0;
   for (const line of lines) {
     const parts = line.split(/[,،\t]/).map(p => p.trim());
-    await addGuest(parts[0], parts[1] || "", parts[2] || "", parts[3] || "");
-    n++;
+    if (!parts[0]) continue;
+    if (await addGuest(parts[0], parts[1] || "", parts[2] || "", parts[3] || "")) n++;
+    else skipped++;
   }
   $("f-bulk").value = "";
-  if (n) alert(n + " " + t("addedCount"));
+  let msg = n ? n + " " + t("addedCount") : "";
+  if (skipped) msg += (msg ? ", " : "") + skipped + " " + t("skippedNoPhone");
+  if (msg) alert(msg);
 };
 $("btn-cam-start").onclick = startCamera;
 $("btn-cam-stop").onclick = stopCamera;

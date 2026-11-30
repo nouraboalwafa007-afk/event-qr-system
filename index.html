@@ -26,6 +26,7 @@ body{margin:0;background:radial-gradient(900px 520px at 85% -10%,rgba(227,182,79
 .brand .mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--gold-soft);border:1px solid rgba(227,182,79,.4);display:grid;place-items:center}
 .brand .mark svg{width:20px;height:20px;stroke:var(--gold)}
 .top-actions{display:flex;gap:8px;align-items:center}
+.whoami{font-size:.82rem;color:var(--muted);font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:20px 16px 90px}
 h1{font-size:1.45rem;margin:6px 0 2px}
 h2{font-size:1.1rem;margin:0 0 12px}
@@ -130,6 +131,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
     <span data-i18n="appTitle">QR Event Manager</span>
   </div>
   <div class="top-actions">
+    <span id="whoami" class="whoami" hidden></span>
     <button class="btn ghost small" id="btn-export-json" hidden data-i18n="backup">Backup</button>
     <button class="btn ghost small" id="btn-import-json" hidden data-i18n="restore">Restore</button>
     <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -263,6 +265,16 @@ h2{font-size:1.1rem;margin:0 0 12px}
       <button class="btn small" id="btn-ticket-download" data-i18n="download">Download</button>
       <button class="btn small" id="btn-ticket-print" data-i18n="print">Print</button>
       <button class="btn ghost small" id="btn-ticket-close" style="margin-inline-start:auto" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="confirm-back" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true">
+    <p id="confirm-msg" style="font-weight:700;margin:0 0 18px"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" id="confirm-no" data-i18n="cancel">Cancel</button>
+      <button class="btn danger" id="confirm-yes" data-i18n="del">Delete</button>
     </div>
   </div>
 </div>
@@ -670,8 +682,19 @@ async function saveEvent() {
   resetEventForm();
 }
 
+function askConfirm(msg) {
+  return new Promise(res => {
+    $("confirm-msg").textContent = msg;
+    const back = $("confirm-back");
+    back.hidden = false;
+    const done = v => { back.hidden = true; $("confirm-yes").onclick = $("confirm-no").onclick = null; res(v); };
+    $("confirm-yes").onclick = () => done(true);
+    $("confirm-no").onclick = () => done(false);
+  });
+}
+
 async function deleteEvent(id) {
-  if (!confirm(t("confirmDeleteEvent"))) return;
+  if (!(await askConfirm(t("confirmDeleteEvent")))) return;
   const gs = state.currentEventId === id ? state.guests : null;
   // delete guests first (best effort, batched)
   const snap = state.guestCache && state.guestCache[id];
@@ -776,7 +799,7 @@ async function addGuest(name, type, phone) {
 }
 
 async function deleteGuest(id) {
-  if (!confirm(t("confirmDeleteGuest"))) return;
+  if (!(await askConfirm(t("confirmDeleteGuest")))) return;
   await FB.deleteDoc(FB.doc(FB.db, "events", state.currentEventId, "guests", id));
 }
 
@@ -992,10 +1015,15 @@ function subscribeEvents() {
       const ta = tsToDate(a.createdAt), tb = tsToDate(b.createdAt);
       return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
     });
+    // per-event guest counts for the events list (restore from cache:
+    // the fresh event objects lose _total/_in on every refresh)
+    for (const ev of state.events) {
+      const gs = state.guestCache[ev.id];
+      if (gs) { ev._total = gs.length; ev._in = gs.filter(g => g.checkedInAt).length; }
+      watchCounts(ev.id);
+    }
     renderEvents();
     if (state.currentEventId) renderEventDetail();
-    // per-event guest counts for the events list
-    for (const ev of state.events) watchCounts(ev.id);
   });
 }
 
@@ -1017,8 +1045,13 @@ function watchCounts(evId) {
 function wireAuth() {
   FB.onAuthStateChanged(FB.auth, user => {
     state.user = user;
+    const who = $("whoami");
+    who.hidden = !user;
+    if (user) who.textContent = user.displayName || user.email;
     if (user && !user.displayName) {
-      FB.updateProfile(user, { displayName: "Nour" }).catch(() => {});
+      FB.updateProfile(user, { displayName: "Nour" }).then(() => {
+        if (state.user) who.textContent = state.user.displayName || state.user.email;
+      }).catch(() => {});
     }
     show("btn-signout", !!user);
     show("btn-export-json", !!user);

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>QR Event Manager</title>
+<meta name="site-kind" content="software">
+<meta name="description" content="QR Event Manager — create events, manage guests, and check in attendees with QR codes.">
+<meta name="theme-color" content="#0a0f1c">
+<style>
+:root{
+  --bg:#0a0f1c; --surface:rgba(17,26,46,.72); --surface2:rgba(22,34,58,.72); --border:rgba(255,255,255,.09);
+  --gold:#e3b64f; --gold-soft:rgba(227,182,79,.14); --text:#eef2f8; --muted:#9aa7bd;
+  --ok:#35c48d; --ok-soft:rgba(53,196,141,.14); --warn:#f0a13c; --warn-soft:rgba(240,161,60,.14);
+  --danger:#e5604f; --danger-soft:rgba(229,96,79,.14);
+  --radius:14px; --pad:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(900px 520px at 85% -10%,rgba(227,182,79,.16),transparent 60%),radial-gradient(720px 520px at -10% 110%,rgba(53,196,141,.09),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;min-height:100vh}
+.skip{position:absolute;inset-inline-start:8px;top:-48px;background:var(--gold);color:#1a1405;padding:8px 14px;border-radius:8px;z-index:99;transition:top .2s}
+.skip:focus{top:8px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,15,28,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;flex:1;min-width:0}
+.brand .mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--gold-soft);border:1px solid rgba(227,182,79,.4);display:grid;place-items:center}
+.brand .mark svg{width:20px;height:20px;stroke:var(--gold)}
+.top-actions{display:flex;gap:8px;align-items:center}
+main{max-width:760px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:1.45rem;margin:6px 0 2px}
+h2{font-size:1.1rem;margin:0 0 12px}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:9px 14px;font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s;font-family:inherit}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:rgba(229,96,79,.4);background:var(--danger-soft)}
+.btn.small{padding:6px 10px;font-size:.82rem;border-radius:8px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn:focus-visible,.icon-btn:focus-visible,.backlink:focus-visible,.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:600px){.top-actions .btn{min-height:44px}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(227,182,79,.5);outline-offset:1px}
+.field textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.field{flex:1;min-width:140px}
+.grid{display:grid;gap:12px}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.stat .num{font-size:1.7rem;font-weight:800;line-height:1.1}
+.stat .lbl{font-size:.78rem;color:var(--muted);margin-top:3px}
+.stat.gold .num{color:var(--gold)} .stat.ok .num{color:var(--ok)} .stat.warn .num{color:var(--warn)}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.progress>div{height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;margin:16px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 6px;font-size:.9rem;font-weight:700;border-radius:9px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
+.tabs button.active{background:var(--gold);color:#1a1405}
+.event-card{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.event-card .meta{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 14px}
+.event-card .counts{display:flex;gap:14px;font-size:.85rem}
+.event-card .counts b{color:var(--gold)}
+.event-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.guest-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.guest-row .info{flex:1;min-width:0}
+.guest-row .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guest-row .sub2{font-size:.78rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:700}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.pending{background:var(--warn-soft);color:var(--warn)}
+.badge.type{background:var(--gold-soft);color:var(--gold)}
+.icon-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);width:34px;height:34px;flex:0 0 auto;border-radius:9px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.icon-btn:hover{transform:translateY(-1px)}
+.icon-btn:active{transform:translateY(1px)}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.danger{color:var(--danger);border-color:rgba(229,96,79,.4)}
+.empty{color:var(--muted);text-align:center;padding:34px 10px;border:1px dashed var(--border);border-radius:var(--radius);font-size:.92rem}
+.modal-back{position:fixed;inset:0;background:rgba(4,7,14,.78);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:rgba(17,26,46,.92);border:1px solid var(--border);border-radius:18px;padding:22px;max-width:380px;width:100%;max-height:90vh;overflow:auto;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ticket{text-align:center}
+.ticket .t-event{font-weight:800;font-size:1.05rem}
+.ticket .t-meta{color:var(--muted);font-size:.82rem;margin:2px 0 12px}
+.ticket .t-qr{background:#fff;border-radius:14px;padding:14px;display:inline-block;margin:6px 0}
+.ticket .t-qr canvas,.ticket .t-qr img{display:block;width:190px;height:190px}
+.ticket .t-name{font-size:1.25rem;font-weight:800;margin-top:8px}
+.ticket .t-type{color:var(--gold);font-weight:700;font-size:.88rem}
+.ticket .t-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:var(--muted);margin-top:8px;font-size:.95rem}
+.scan-result{border-radius:var(--radius);padding:18px;margin-top:14px;border:1px solid var(--border);display:none}
+.scan-result.show{display:block}
+.scan-result.ok{background:var(--ok-soft);border-color:rgba(53,196,141,.45)}
+.scan-result.warn{background:var(--warn-soft);border-color:rgba(240,161,60,.45)}
+.scan-result.err{background:var(--danger-soft);border-color:rgba(229,96,79,.45)}
+.scan-result .sr-title{font-weight:800;font-size:1.05rem}
+.scan-result.ok .sr-title{color:var(--ok)} .scan-result.warn .sr-title{color:var(--warn)} .scan-result.err .sr-title{color:var(--danger)}
+.scan-result .sr-name{font-size:1.35rem;font-weight:800;margin:6px 0 2px}
+.scan-result .sr-detail{color:var(--text);font-size:.9rem;opacity:.85}
+#reader{width:100%;border-radius:var(--radius);overflow:hidden;background:#000}
+#reader video{border-radius:var(--radius)}
+.cam-note{color:var(--muted);font-size:.85rem;margin-top:10px}
+.backlink{background:none;border:0;color:var(--muted);font-size:.9rem;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-weight:600}
+.backlink:hover{color:var(--text)}
+.section-gap{margin-top:22px}
+#print-area{display:none}
+.footer-note{text-align:center;color:var(--muted);font-size:.75rem;margin-top:40px}
+@media (max-width:560px){.brand{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  body>*{display:none!important}
+  #print-area{display:block!important}
+  #print-area .pticket{border:1px solid #ccc;border-radius:10px;padding:14px;margin:8px;text-align:center;display:inline-block;width:230px;vertical-align:top;color:#000;page-break-inside:avoid;background:#fff}
+  #print-area .pticket img{width:170px;height:170px}
+  #print-area .pt-event{font-weight:700;font-size:.85rem}
+  #print-area .pt-meta{color:#555;font-size:.72rem}
+  #print-area .pt-name{font-weight:800;font-size:1rem;margin-top:4px}
+  #print-area .pt-type{color:#8a6d1f;font-size:.78rem;font-weight:700}
+  #print-area .pt-code{font-family:monospace;letter-spacing:2px;color:#555;font-size:.8rem;margin-top:4px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg></span>
+    <span data-i18n="appTitle">QR Event Manager</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost small" id="btn-export-json" hidden data-i18n="backup">Backup</button>
+    <button class="btn ghost small" id="btn-import-json" hidden data-i18n="restore">Restore</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <button class="btn ghost small" id="btn-signout" hidden data-i18n="signOut">Sign out</button>
+    <button class="btn small" id="btn-lang" aria-label="Switch language">عربي</button>
+  </div>
+</header>
+<main id="main">
+  <!-- One-time setup view (no Firebase config yet) -->
+  <section id="view-setup" hidden>
+    <div class="card" style="max-width:520px;margin:30px auto 0">
+      <h1 data-i18n="setupTitle">One-time setup</h1>
+      <p class="sub" data-i18n="setupSub">This app keeps events and check-ins in Firebase so the door phone and the dashboard always see the same live data. Connect your free Firebase project once:</p>
+      <ol style="color:var(--muted);font-size:.92rem;padding-inline-start:20px;line-height:1.9">
+        <li data-i18n="setupS1">Create a project at console.firebase.google.com</li>
+        <li data-i18n="setupS2">Enable Authentication, Email/Password sign-in, then add an organizer account</li>
+        <li data-i18n="setupS3">Create a Firestore database and paste the rules from firestore.rules</li>
+        <li data-i18n="setupS4">Add a web app, copy its firebaseConfig, and paste it at the top of this file</li>
+        <li data-i18n="setupS5">Reload this page and sign in</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Sign-in view -->
+  <section id="view-auth" hidden>
+    <div class="card" style="max-width:420px;margin:30px auto 0">
+      <h1 data-i18n="signInTitle">Organizer sign in</h1>
+      <p class="sub" data-i18n="signInSub">Only organizer accounts can open the dashboard.</p>
+      <div class="field"><label data-i18n="email">Email</label><input id="f-email" type="email" autocomplete="username"></div>
+      <div class="field"><label data-i18n="password">Password</label><input id="f-password" type="password" autocomplete="current-password"></div>
+      <div id="auth-error" style="color:var(--danger);font-size:.88rem;min-height:1.2em;margin-bottom:8px"></div>
+      <button class="btn primary block" id="btn-signin" data-i18n="signIn">Sign in</button>
+    </div>
+  </section>
+
+  <!-- Events view -->
+  <section id="view-events">
+    <h1 data-i18n="eventsTitle">Events</h1>
+    <p class="sub" data-i18n="eventsSub">Create an event, add guests, scan their QR codes at the door.</p>
+    <div id="events-list" class="grid"></div>
+    <div class="card section-gap" id="event-form-card">
+      <h2 id="event-form-title" data-i18n="newEvent">New event</h2>
+      <div class="field"><label data-i18n="evName">Event name</label><input id="f-ev-name" type="text"></div>
+      <div class="row">
+        <div class="field"><label data-i18n="evDate">Date</label><input id="f-ev-date" type="datetime-local"></div>
+        <div class="field"><label data-i18n="evCapacity">Capacity</label><input id="f-ev-capacity" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label data-i18n="evPlace">Venue</label><input id="f-ev-place" type="text"></div>
+      <div class="row">
+        <button class="btn primary" id="btn-save-event" data-i18n="createEvent">Create event</button>
+        <button class="btn ghost" id="btn-cancel-event" hidden data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Event detail view -->
+  <section id="view-event" hidden>
+    <button class="backlink" id="btn-back"><span aria-hidden="true" class="back-arrow">←</span> <span data-i18n="backEvents">All events</span></button>
+    <h1 id="ev-title"></h1>
+    <p class="sub" id="ev-meta"></p>
+    <div class="tabs" role="tablist">
+      <button id="tab-dashboard" class="active" role="tab" data-i18n="tabDashboard">Dashboard</button>
+      <button id="tab-guests" role="tab" data-i18n="tabGuests">Guests</button>
+      <button id="tab-scan" role="tab" data-i18n="tabScan">Scan</button>
+    </div>
+
+    <div id="panel-dashboard">
+      <div class="grid stats" id="stats"></div>
+      <div class="card section-gap">
+        <h2 data-i18n="checkinProgress">Check-in progress</h2>
+        <div class="progress"><div id="progress-bar" style="width:0%"></div></div>
+        <div class="sub" id="progress-text" style="margin-bottom:0"></div>
+        <div class="row section-gap" style="margin-top:14px">
+          <button class="btn small" id="btn-export-csv" data-i18n="exportCsv">Export CSV</button>
+          <button class="btn small" id="btn-print-all" data-i18n="printAll">Print all tickets</button>
+          <button class="btn small" id="btn-download-all" data-i18n="downloadAll">Download all QR</button>
+        </div>
+      </div>
+      <h2 class="section-gap" data-i18n="guestList">Guest list</h2>
+      <div id="dash-list" class="list"></div>
+    </div>
+
+    <div id="panel-guests" hidden>
+      <div class="card">
+        <h2 data-i18n="addGuest">Add a guest</h2>
+        <div class="row">
+          <div class="field" style="flex:2"><label data-i18n="guestName">Name</label><input id="f-g-name" type="text"></div>
+          <div class="field"><label data-i18n="ticketType">Ticket type</label><input id="f-g-type" type="text" list="type-list"><datalist id="type-list"></datalist></div>
+          <div class="field"><label data-i18n="phone">Phone</label><input id="f-g-phone" type="tel"></div>
+        </div>
+        <button class="btn primary" id="btn-add-guest" data-i18n="addGuestBtn">Add guest</button>
+      </div>
+      <div class="card section-gap">
+        <h2 data-i18n="bulkAdd">Bulk add</h2>
+        <p class="sub" data-i18n="bulkHint">One guest per line: Name or Name, Ticket type</p>
+        <div class="field"><textarea id="f-bulk"></textarea></div>
+        <button class="btn" id="btn-bulk-add" data-i18n="bulkAddBtn">Add all</button>
+      </div>
+      <h2 class="section-gap"><span data-i18n="guests">Guests</span> <span id="guests-count" class="sub" style="display:inline;margin:0"></span></h2>
+      <div id="guests-list" class="list"></div>
+    </div>
+
+    <div id="panel-scan" hidden>
+      <div class="card">
+        <h2 data-i18n="scanTitle">Scan a ticket</h2>
+        <div id="reader-wrap" hidden>
+          <div id="reader"></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn primary" id="btn-cam-start" data-i18n="startCamera">Start camera</button>
+          <button class="btn danger" id="btn-cam-stop" hidden data-i18n="stopCamera">Stop camera</button>
+        </div>
+        <p class="cam-note" id="cam-note"></p>
+      </div>
+      <div class="card section-gap">
+        <h2 data-i18n="manualTitle">Enter code manually</h2>
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="field" style="flex:1;margin-bottom:0"><input id="f-manual" type="text" autocomplete="off" autocapitalize="characters" data-i18n-ph="manualPh" placeholder="e.g. K7F2-9Q3XA8B2"></div>
+          <button class="btn primary" id="btn-manual" data-i18n="checkIn">Check in</button>
+        </div>
+      </div>
+      <div class="scan-result" id="scan-result" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-back" id="modal-back" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ticket-name">
+    <div class="ticket" id="ticket-content"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn small" id="btn-ticket-download" data-i18n="download">Download</button>
+      <button class="btn small" id="btn-ticket-print" data-i18n="print">Print</button>
+      <button class="btn ghost small" id="btn-ticket-close" style="margin-inline-start:auto" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area" aria-hidden="true"></div>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script type="module">/* ============================================================
+   QR Event Manager — single-file, Firebase-backed.
+   STEP 1: paste your own firebaseConfig below (from the Firebase
+   console, Project settings, Your web app). These are public web
+   values, not secrets. Until you do, the app shows a setup page.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBM0TT43NgPYhxNWP54oi-Z8VCcdUDFTYE",
+  authDomain: "event-qr-system-984c4.firebaseapp.com",
+  projectId: "event-qr-system-984c4",
+  storageBucket: "event-qr-system-984c4.firebasestorage.app",
+  messagingSenderId: "53709975875",
+  appId: "1:53709975875:web:5bd93b1178f4b3cdae3ff6"
+};
+const FIREBASE_VERSION = "10.14.1";
+
+const state = {
+  lang: "en",
+  user: null,
+  events: [],
+  currentEventId: null,
+  guests: [],
+  unsubEvents: null,
+  unsubGuests: null,
+  scanner: null,
+  lastScan: { code: null, at: 0 },
+  ticketGuest: null
+};
+
+let FB = null; // firebase modules, loaded on demand
+
+function configReady() {
+  return firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE");
+}
+
+async function initFirebase() {
+  const v = FIREBASE_VERSION;
+  const [appMod, authMod, fsMod] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)
+  ]);
+  const app = appMod.initializeApp(firebaseConfig);
+  FB = {
+    auth: authMod.getAuth(app),
+    db: fsMod.getFirestore(app),
+    onAuthStateChanged: authMod.onAuthStateChanged,
+    signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+    signOut: authMod.signOut,
+    updateProfile: authMod.updateProfile,
+    where: fsMod.where,
+    collection: fsMod.collection,
+    doc: fsMod.doc,
+    addDoc: fsMod.addDoc,
+    setDoc: fsMod.setDoc,
+    updateDoc: fsMod.updateDoc,
+    deleteDoc: fsMod.deleteDoc,
+    onSnapshot: fsMod.onSnapshot,
+    query: fsMod.query,
+    orderBy: fsMod.orderBy,
+    runTransaction: fsMod.runTransaction,
+    writeBatch: fsMod.writeBatch,
+    serverTimestamp: fsMod.serverTimestamp,
+    Timestamp: fsMod.Timestamp
+  };
+}
+
+const I18N = {
+  en: {
+    skip: "Skip to main content",
+    appTitle: "QR Event Manager",
+    backup: "Backup",
+    restore: "Restore",
+    signOut: "Sign out",
+    eventsTitle: "Events",
+    eventsSub: "Create an event, add guests, scan their QR codes at the door.",
+    newEvent: "New event",
+    editEvent: "Edit event",
+    evName: "Event name",
+    evDate: "Date",
+    evCapacity: "Capacity",
+    evPlace: "Venue",
+    createEvent: "Create event",
+    saveEvent: "Save changes",
+    cancel: "Cancel",
+    open: "Open",
+    edit: "Edit",
+    del: "Delete",
+    confirmDeleteEvent: "Delete this event and all its guests?",
+    backEvents: "All events",
+    tabDashboard: "Dashboard",
+    tabGuests: "Guests",
+    tabScan: "Scan",
+    statTotal: "Total guests",
+    statIn: "Checked in",
+    statLeft: "Still out",
+    statCap: "Capacity",
+    checkinProgress: "Check-in progress",
+    overCapacity: "over capacity",
+    exportCsv: "Export CSV",
+    printAll: "Print all tickets",
+    downloadAll: "Download all QR",
+    guestList: "Guest list",
+    noGuests: "No guests yet. Add them from the Guests tab.",
+    noEvents: "No events yet. Create the first one below.",
+    addGuest: "Add a guest",
+    guestName: "Name",
+    ticketType: "Ticket type",
+    addGuestBtn: "Add guest",
+    bulkAdd: "Bulk add",
+    bulkHint: "One guest per line: Name, Ticket type, Phone (type and phone optional)",
+    phone: "Phone",
+    bulkAddBtn: "Add all",
+    guests: "Guests",
+    confirmDeleteGuest: "Delete this guest?",
+    addedCount: "guests added",
+    scanTitle: "Scan a ticket",
+    startCamera: "Start camera",
+    stopCamera: "Stop camera",
+    camNeedsNet: "The camera scanner loads once from the internet. If it does not start, use manual entry below.",
+    camDenied: "Camera did not start. Check browser permission, or use manual entry.",
+    manualTitle: "Enter code manually",
+    manualPh: "e.g. K7F2-9Q3XA8B2",
+    checkIn: "Check in",
+    resOk: "Checked in",
+    resDup: "Already checked in",
+    resErr: "Unknown code",
+    at: "at",
+    download: "Download",
+    print: "Print",
+    close: "Close",
+    ticket: "Ticket",
+    email: "Email",
+    password: "Password",
+    signIn: "Sign in",
+    signInTitle: "Organizer sign in",
+    signInSub: "Only organizer accounts can open the dashboard.",
+    signInFailed: "Sign-in failed. Check the email and password.",
+    setupTitle: "One-time setup",
+    setupSub: "This app keeps events and check-ins in Firebase so the door phone and the dashboard always see the same live data. Connect your free Firebase project once:",
+    setupS1: "Create a project at console.firebase.google.com",
+    setupS2: "Enable Authentication, Email/Password sign-in, then add an organizer account",
+    setupS3: "Create a Firestore database and paste the rules from firestore.rules",
+    setupS4: "Add a web app, copy its firebaseConfig, and paste it at the top of this file",
+    setupS5: "Reload this page and sign in",
+    restoredOk: "Backup restored.",
+    restoredBad: "That file is not a valid backup.",
+    needed: "Fill in the event name.",
+    guestNeeded: "Type a guest name.",
+    statusIn: "In",
+    statusOut: "Out"
+  }
+};
+
+
+I18N.ar = {
+  skip: "تخطَّ إلى المحتوى",
+  appTitle: "مدير فعاليات QR",
+  backup: "نسخة احتياطية",
+  restore: "استعادة",
+  signOut: "تسجيل الخروج",
+  eventsTitle: "الفعاليات",
+  eventsSub: "أنشئ فعالية، أضف الضيوف، وامسح أكواد QR على الباب.",
+  newEvent: "فعالية جديدة",
+  editEvent: "تعديل الفعالية",
+  evName: "اسم الفعالية",
+  evDate: "التاريخ",
+  evCapacity: "السعة",
+  evPlace: "المكان",
+  createEvent: "إنشاء الفعالية",
+  saveEvent: "حفظ التعديلات",
+  cancel: "إلغاء",
+  open: "فتح",
+  edit: "تعديل",
+  del: "حذف",
+  confirmDeleteEvent: "حذف الفعالية وكل ضيوفها؟",
+  backEvents: "كل الفعاليات",
+  tabDashboard: "لوحة المتابعة",
+  tabGuests: "الضيوف",
+  tabScan: "المسح",
+  statTotal: "إجمالي الضيوف",
+  statIn: "دخلوا",
+  statLeft: "لم يدخلوا",
+  statCap: "السعة",
+  checkinProgress: "تقدّم تسجيل الدخول",
+  overCapacity: "أكثر من السعة",
+  exportCsv: "تصدير CSV",
+  printAll: "طباعة كل التذاكر",
+  downloadAll: "تحميل كل الأكواد",
+  guestList: "قائمة الضيوف",
+  noGuests: "لا يوجد ضيوف بعد. أضفهم من تبويب الضيوف.",
+  noEvents: "لا توجد فعاليات بعد. أنشئ أول واحدة بالأسفل.",
+  addGuest: "إضافة ضيف",
+  guestName: "الاسم",
+  ticketType: "نوع التذكرة",
+  addGuestBtn: "إضافة الضيف",
+  bulkAdd: "إضافة جماعية",
+  bulkHint: "ضيف في كل سطر: الاسم، نوع التذكرة، الموبايل (النوع والموبايل اختياري)",
+  phone: "الموبايل",
+  bulkAddBtn: "إضافة الكل",
+  guests: "الضيوف",
+  confirmDeleteGuest: "حذف هذا الضيف؟",
+  addedCount: "ضيف اتضاف",
+  scanTitle: "مسح تذكرة",
+  startCamera: "تشغيل الكاميرا",
+  stopCamera: "إيقاف الكاميرا",
+  camNeedsNet: "ماسح الكاميرا بيحمّل مرة واحدة من الإنترنت. لو مااشتغلش، استخدم الإدخال اليدوي بالأسفل.",
+  camDenied: "الكاميرا مااشتغلتش. راجع إذن الكاميرا في المتصفح أو استخدم الإدخال اليدوي.",
+  manualTitle: "إدخال الكود يدويًا",
+  manualPh: "مثال: K7F2-9Q3XA8B2",
+  checkIn: "تسجيل دخول",
+  resOk: "تم تسجيل الدخول",
+  resDup: "مسجل دخوله من قبل",
+  resErr: "كود غير معروف",
+  at: "الساعة",
+  download: "تحميل",
+  print: "طباعة",
+  close: "إغلاق",
+  ticket: "تذكرة",
+  email: "البريد الإلكتروني",
+  password: "كلمة المرور",
+  signIn: "تسجيل الدخول",
+  signInTitle: "دخول المنظمين",
+  signInSub: "حسابات المنظمين فقط تقدر تفتح لوحة المتابعة.",
+  signInFailed: "فشل تسجيل الدخول. راجع البريد وكلمة المرور.",
+  setupTitle: "إعداد لمرة واحدة",
+  setupSub: "التطبيق بيحفظ الفعاليات وتسجيل الدخول في Firebase عشان موبايل الباب ولوحة المتابعة يشوفوا نفس البيانات لحظيًا. اربط مشروع Firebase المجاني مرة واحدة:",
+  setupS1: "أنشئ مشروعًا على console.firebase.google.com",
+  setupS2: "فعّل Authentication بطريقة البريد وكلمة المرور، ثم أضف حساب منظم",
+  setupS3: "أنشئ قاعدة Firestore والصق القواعد من ملف firestore.rules",
+  setupS4: "أضف تطبيق ويب، انسخ firebaseConfig، والصقه في أول هذا الملف",
+  setupS5: "أعد تحميل الصفحة وسجل الدخول",
+  restoredOk: "تمت استعادة النسخة الاحتياطية.",
+  restoredBad: "الملف ده مش نسخة احتياطية صحيحة.",
+  needed: "اكتب اسم الفعالية.",
+  guestNeeded: "اكتب اسم الضيف.",
+  statusIn: "دخل",
+  statusOut: "لم يدخل"
+};
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.getElementById("btn-lang").textContent = state.lang === "ar" ? "EN" : "عربي";
+  document.querySelector(".back-arrow").textContent = state.lang === "ar" ? "→" : "←";
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function $(id) { return document.getElementById(id); }
+
+function show(id, on) { $(id).hidden = !on; }
+
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function genCode() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let s = "";
+  for (let i = 0; i < 8; i++) s += CODE_CHARS[bytes[i] % CODE_CHARS.length];
+  return s.slice(0, 4) + "-" + s.slice(4);
+}
+function normCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+function tsToDate(ts) {
+  if (!ts) return null;
+  if (ts instanceof Date) return ts;
+  if (typeof ts.toDate === "function") return ts.toDate();
+  if (typeof ts === "string" || typeof ts === "number") return new Date(ts);
+  if (ts.seconds != null) return new Date(ts.seconds * 1000);
+  return null;
+}
+function fmtTime(ts) {
+  const d = tsToDate(ts);
+  return d ? d.toLocaleTimeString(state.lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+}
+function fmtDate(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (isNaN(dt)) return String(d);
+  return dt.toLocaleString(state.lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function makeQrCanvas(text, size) {
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cell = Math.max(2, Math.floor(size / (n + 8)));
+  const margin = cell * 4;
+  const c = document.createElement("canvas");
+  c.width = c.height = n * cell + margin * 2;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+    if (qr.isDark(r, col)) ctx.fillRect(margin + col * cell, margin + r * cell, cell, cell);
+  }
+  return c;
+}
+
+
+/* ---------- views ---------- */
+function showView(name) {
+  show("view-setup", name === "setup");
+  show("view-auth", name === "auth");
+  show("view-events", name === "events");
+  show("view-event", name === "event");
+}
+
+function currentEvent() { return state.events.find(e => e.id === state.currentEventId) || null; }
+function guestCount(evId) { return state.events.find(e => e.id === evId)?._count; }
+
+function renderEvents() {
+  const list = $("events-list");
+  if (!state.events.length) {
+    list.innerHTML = `<div class="empty">${esc(t("noEvents"))}</div>`;
+    return;
+  }
+  list.innerHTML = state.events.map(ev => `
+    <div class="card event-card">
+      <div style="font-weight:800;font-size:1.05rem">${esc(ev.name)}</div>
+      <div class="meta">
+        ${ev.date ? `<span>${esc(fmtDate(ev.date))}</span>` : ""}
+        ${ev.venue ? `<span>${esc(ev.venue)}</span>` : ""}
+        ${ev.capacity ? `<span>${esc(t("statCap"))}: ${esc(ev.capacity)}</span>` : ""}
+      </div>
+      <div class="counts">
+        <span>${esc(t("statTotal"))}: <b>${ev._total || 0}</b></span>
+        <span>${esc(t("statIn"))}: <b>${ev._in || 0}</b></span>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" data-open="${ev.id}">${esc(t("open"))}</button>
+        <button class="btn small" data-edit="${ev.id}">${esc(t("edit"))}</button>
+        <button class="btn danger small" data-del="${ev.id}">${esc(t("del"))}</button>
+      </div>
+    </div>`).join("");
+  list.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openEvent(b.dataset.open));
+  list.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => startEditEvent(b.dataset.edit));
+  list.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteEvent(b.dataset.del));
+}
+
+let editingEventId = null;
+function startEditEvent(id) {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  editingEventId = id;
+  $("event-form-title").textContent = t("editEvent");
+  $("btn-save-event").textContent = t("saveEvent");
+  $("btn-cancel-event").hidden = false;
+  $("f-ev-name").value = ev.name || "";
+  $("f-ev-place").value = ev.venue || "";
+  $("f-ev-capacity").value = ev.capacity || "";
+  $("f-ev-date").value = ev.date || "";
+  $("event-form-card").scrollIntoView({ behavior: "smooth" });
+}
+function resetEventForm() {
+  editingEventId = null;
+  $("event-form-title").textContent = t("newEvent");
+  $("btn-save-event").textContent = t("createEvent");
+  $("btn-cancel-event").hidden = true;
+  $("f-ev-name").value = ""; $("f-ev-place").value = ""; $("f-ev-capacity").value = ""; $("f-ev-date").value = "";
+}
+
+async function saveEvent() {
+  const name = $("f-ev-name").value.trim();
+  if (!name) { alert(t("needed")); return; }
+  const data = {
+    name,
+    venue: $("f-ev-place").value.trim(),
+    capacity: parseInt($("f-ev-capacity").value, 10) || 0,
+    date: $("f-ev-date").value || ""
+  };
+  if (editingEventId) {
+    await FB.updateDoc(FB.doc(FB.db, "events", editingEventId), data);
+  } else {
+    data.ownerId = state.user ? state.user.uid : "";
+    data.createdAt = FB.serverTimestamp();
+    await FB.addDoc(FB.collection(FB.db, "events"), data);
+  }
+  resetEventForm();
+}
+
+async function deleteEvent(id) {
+  if (!confirm(t("confirmDeleteEvent"))) return;
+  const gs = state.currentEventId === id ? state.guests : null;
+  // delete guests first (best effort, batched)
+  const snap = state.guestCache && state.guestCache[id];
+  const ids = snap ? snap.map(g => g.id) : (gs ? gs.map(g => g.id) : []);
+  for (const gid of ids) {
+    try { await FB.deleteDoc(FB.doc(FB.db, "events", id, "guests", gid)); } catch (e) {}
+  }
+  await FB.deleteDoc(FB.doc(FB.db, "events", id));
+  if (state.currentEventId === id) { state.currentEventId = null; showView("events"); }
+}
+
+/* ---------- event detail ---------- */
+function openEvent(id) {
+  state.currentEventId = id;
+  subscribeGuests(id);
+  showView("event");
+  renderEventDetail();
+  switchTab("dashboard");
+}
+
+function renderEventDetail() {
+  const ev = currentEvent();
+  if (!ev) return;
+  $("ev-title").textContent = ev.name;
+  const bits = [];
+  if (ev.date) bits.push(fmtDate(ev.date));
+  if (ev.venue) bits.push(ev.venue);
+  $("ev-meta").textContent = bits.join(" · ");
+  renderDashboard();
+  renderGuests();
+}
+
+function renderDashboard() {
+  const ev = currentEvent();
+  if (!ev) return;
+  const total = state.guests.length;
+  const inN = state.guests.filter(g => g.checkedInAt).length;
+  const left = total - inN;
+  $("stats").innerHTML = `
+    <div class="stat gold"><div class="num">${total}</div><div class="lbl">${esc(t("statTotal"))}</div></div>
+    <div class="stat ok"><div class="num">${inN}</div><div class="lbl">${esc(t("statIn"))}</div></div>
+    <div class="stat warn"><div class="num">${left}</div><div class="lbl">${esc(t("statLeft"))}</div></div>
+    <div class="stat"><div class="num">${ev.capacity || "—"}</div><div class="lbl">${esc(t("statCap"))}</div></div>`;
+  const pct = total ? Math.round(inN / total * 100) : 0;
+  $("progress-bar").style.width = pct + "%";
+  let ptxt = pct + "%";
+  if (ev.capacity && total > ev.capacity) ptxt += " · " + (total - ev.capacity) + " " + t("overCapacity");
+  $("progress-text").textContent = ptxt;
+  renderDashList();
+}
+
+function renderDashList() {
+  const list = $("dash-list");
+  if (!state.guests.length) { list.innerHTML = `<div class="empty">${esc(t("noGuests"))}</div>`; return; }
+  const sorted = [...state.guests].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  list.innerHTML = sorted.map(g => `
+    <div class="guest-row">
+      <div class="info">
+        <div class="name">${esc(g.name)}</div>
+        <div class="sub2">
+          ${g.ticketType ? `<span class="badge type">${esc(g.ticketType)}</span>` : ""}
+          <span>${esc(g.code)}</span>
+          ${g.checkedInAt ? `<span>${esc(t("at"))} ${esc(fmtTime(g.checkedInAt))}</span>` : ""}
+        </div>
+      </div>
+      <span class="badge ${g.checkedInAt ? "ok" : "pending"}">${esc(g.checkedInAt ? t("statusIn") : t("statusOut"))}</span>
+    </div>`).join("");
+}
+
+function switchTab(name) {
+  ["dashboard", "guests", "scan"].forEach(n => {
+    $("tab-" + n).classList.toggle("active", n === name);
+    show("panel-" + n, n === name);
+  });
+  if (name !== "scan") stopCamera();
+}
+
+
+/* ---------- guests ---------- */
+function subscribeGuests(evId) {
+  if (state.unsubGuests) state.unsubGuests();
+  state.guests = [];
+  state.unsubGuests = FB.onSnapshot(FB.collection(FB.db, "events", evId, "guests"), snap => {
+    state.guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.guestCache[evId] = state.guests;
+    if (state.currentEventId === evId) renderEventDetail();
+  });
+}
+
+async function addGuest(name, type, phone) {
+  const evId = state.currentEventId;
+  if (!evId || !name) return;
+  await FB.addDoc(FB.collection(FB.db, "events", evId, "guests"), {
+    name: name.trim(),
+    ticketType: (type || "").trim(),
+    phone: (phone || "").trim(),
+    code: genCode(),
+    checkedIn: false,
+    checkedInAt: null,
+    createdAt: FB.serverTimestamp()
+  });
+}
+
+async function deleteGuest(id) {
+  if (!confirm(t("confirmDeleteGuest"))) return;
+  await FB.deleteDoc(FB.doc(FB.db, "events", state.currentEventId, "guests", id));
+}
+
+function renderGuests() {
+  const list = $("guests-list");
+  $("guests-count").textContent = state.guests.length ? "(" + state.guests.length + ")" : "";
+  // datalist of existing ticket types
+  const types = [...new Set(state.guests.map(g => g.ticketType).filter(Boolean))];
+  $("type-list").innerHTML = types.map(x => `<option value="${esc(x)}">`).join("");
+  if (!state.guests.length) { list.innerHTML = `<div class="empty">${esc(t("noGuests"))}</div>`; return; }
+  const sorted = [...state.guests].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  list.innerHTML = sorted.map(g => `
+    <div class="guest-row">
+      <div class="info">
+        <div class="name">${esc(g.name)}</div>
+        <div class="sub2">
+          ${g.ticketType ? `<span class="badge type">${esc(g.ticketType)}</span>` : ""}
+          <span>${esc(g.code)}</span>
+          ${g.phone ? `<span>${esc(g.phone)}</span>` : ""}
+        </div>
+      </div>
+      <span class="badge ${g.checkedInAt ? "ok" : "pending"}">${esc(g.checkedInAt ? t("statusIn") : t("statusOut"))}</span>
+      <button class="icon-btn" data-ticket="${g.id}" aria-label="${esc(t("ticket"))}" title="${esc(t("ticket"))}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg>
+      </button>
+      <button class="icon-btn danger" data-dg="${g.id}" aria-label="${esc(t("del"))}" title="${esc(t("del"))}">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>`).join("");
+  list.querySelectorAll("[data-ticket]").forEach(b => b.onclick = () => openTicket(b.dataset.ticket));
+  list.querySelectorAll("[data-dg]").forEach(b => b.onclick = () => deleteGuest(b.dataset.dg));
+}
+
+/* ---------- ticket modal, print, download ---------- */
+function openTicket(gid) {
+  const g = state.guests.find(x => x.id === gid);
+  if (!g) return;
+  state.ticketGuest = g;
+  const ev = currentEvent() || {};
+  $("ticket-content").innerHTML = `
+    <div class="t-event">${esc(ev.name || "")}</div>
+    <div class="t-meta">${esc([ev.date ? fmtDate(ev.date) : "", ev.place || ""].filter(Boolean).join(" · "))}</div>
+    <div class="t-qr" id="ticket-qr"></div>
+    <div class="t-name" id="ticket-name">${esc(g.name)}</div>
+    ${g.ticketType ? `<div class="t-type">${esc(g.ticketType)}</div>` : ""}
+    <div class="t-code">${esc(g.code)}</div>`;
+  $("ticket-qr").appendChild(makeQrCanvas(g.code, 220));
+  show("modal-back", true);
+}
+function closeTicket() { show("modal-back", false); state.ticketGuest = null; }
+
+function downloadGuestQr(g) {
+  const canvas = makeQrCanvas(g.code, 600);
+  canvas.toBlob(blob => downloadBlob(blob, "qr-" + g.code + ".png"), "image/png");
+}
+
+function ticketPrintHtml(g, ev) {
+  const canvas = makeQrCanvas(g.code, 340);
+  return `<div class="pticket">
+    <div class="pt-event">${esc(ev && ev.name || "")}</div>
+    <div class="pt-meta">${esc([ev && ev.date ? fmtDate(ev.date) : "", ev && ev.place || ""].filter(Boolean).join(" · "))}</div>
+    <img src="${canvas.toDataURL("image/png")}" alt="QR">
+    <div class="pt-name">${esc(g.name)}</div>
+    ${g.ticketType ? `<div class="pt-type">${esc(g.ticketType)}</div>` : ""}
+    <div class="pt-code">${esc(g.code)}</div>
+  </div>`;
+}
+function printTickets(guests) {
+  const ev = currentEvent();
+  $("print-area").innerHTML = guests.map(g => ticketPrintHtml(g, ev)).join("");
+  window.print();
+}
+
+/* ---------- CSV ---------- */
+function exportCsv() {
+  const ev = currentEvent();
+  if (!ev) return;
+  const rows = [["name", "ticket_type", "phone", "code", "checked_in", "checked_in_at"]];
+  for (const g of state.guests) {
+    const d = tsToDate(g.checkedInAt);
+    rows.push([g.name || "", g.ticketType || "", g.phone || "", g.code || "", g.checkedIn ? "yes" : "no", d ? d.toISOString() : ""]);
+  }
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  downloadBlob(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), (ev.name || "event") + "-guests.csv");
+}
+
+
+/* ---------- scan + check-in ---------- */
+function showScanResult(kind, title, name, detail) {
+  const el = $("scan-result");
+  el.className = "scan-result show " + kind;
+  el.innerHTML = `<div class="sr-title">${esc(title)}</div>` +
+    (name ? `<div class="sr-name">${esc(name)}</div>` : "") +
+    (detail ? `<div class="sr-detail">${esc(detail)}</div>` : "");
+}
+
+async function handleCode(raw) {
+  const norm = normCode(raw);
+  if (!norm) return;
+  const now = Date.now();
+  if (state.lastScan.code === norm && now - state.lastScan.at < 2500) return;
+  state.lastScan = { code: norm, at: now };
+  const evId = state.currentEventId;
+  if (!evId) return;
+  const g = state.guests.find(x => normCode(x.code) === norm);
+  if (!g) { showScanResult("err", t("resErr"), String(raw).slice(0, 40), ""); return; }
+  const ref = FB.doc(FB.db, "events", evId, "guests", g.id);
+  try {
+    const outcome = await FB.runTransaction(FB.db, async tx => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return { status: "err" };
+      const data = snap.data();
+      if (data.checkedInAt) return { status: "dup", at: data.checkedInAt };
+      tx.update(ref, { checkedIn: true, checkedInAt: FB.serverTimestamp() });
+      return { status: "ok" };
+    });
+    if (outcome.status === "ok") {
+      showScanResult("ok", t("resOk"), g.name, g.ticketType || "");
+    } else if (outcome.status === "dup") {
+      showScanResult("warn", t("resDup"), g.name, t("at") + " " + fmtTime(outcome.at));
+    } else {
+      showScanResult("err", t("resErr"), g.code, "");
+    }
+  } catch (e) {
+    showScanResult("err", t("resErr"), g.code, "");
+  }
+}
+
+async function startCamera() {
+  const note = $("cam-note");
+  note.textContent = "";
+  if (typeof Html5Qrcode === "undefined") { note.textContent = t("camNeedsNet"); return; }
+  try {
+    if (!state.scanner) state.scanner = new Html5Qrcode("reader");
+    show("reader-wrap", true);
+    await state.scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
+      text => handleCode(text),
+      () => {}
+    );
+    show("btn-cam-start", false);
+    show("btn-cam-stop", true);
+  } catch (e) {
+    note.textContent = t("camDenied");
+    show("reader-wrap", false);
+  }
+}
+async function stopCamera() {
+  if (state.scanner) {
+    try { await state.scanner.stop(); } catch (e) {}
+  }
+  show("reader-wrap", false);
+  show("btn-cam-start", true);
+  show("btn-cam-stop", false);
+}
+
+/* ---------- JSON backup / restore ---------- */
+async function exportJson() {
+  const out = { version: 1, exportedAt: new Date().toISOString(), events: [] };
+  for (const ev of state.events) {
+    const guests = state.guestCache[ev.id] || (state.currentEventId === ev.id ? state.guests : []);
+    out.events.push({
+      name: ev.name, date: ev.date || "", venue: ev.venue || "", capacity: ev.capacity || 0,
+      guests: guests.map(g => ({
+        name: g.name || "", ticketType: g.ticketType || "", phone: g.phone || "", code: g.code || "",
+        checkedIn: !!g.checkedIn,
+        checkedInAt: tsToDate(g.checkedInAt) ? tsToDate(g.checkedInAt).toISOString() : null
+      }))
+    });
+  }
+  downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "qr-events-backup.json");
+}
+
+async function importJson(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { alert(t("restoredBad")); return; }
+  if (!data || !Array.isArray(data.events)) { alert(t("restoredBad")); return; }
+  for (const ev of data.events) {
+    if (!ev || !ev.name) continue;
+    const evRef = await FB.addDoc(FB.collection(FB.db, "events"), {
+      name: String(ev.name), date: String(ev.date || ""), venue: String(ev.venue || ev.place || ""),
+      capacity: parseInt(ev.capacity, 10) || 0,
+      ownerId: state.user ? state.user.uid : "",
+      createdAt: FB.serverTimestamp()
+    });
+    const guests = Array.isArray(ev.guests) ? ev.guests : [];
+    for (let i = 0; i < guests.length; i += 400) {
+      const batch = FB.writeBatch(FB.db);
+      for (const g of guests.slice(i, i + 400)) {
+        if (!g || !g.name) continue;
+        const ref = FB.doc(FB.collection(FB.db, "events", evRef.id, "guests"));
+        batch.set(ref, {
+          name: String(g.name), ticketType: String(g.ticketType || g.type || ""), phone: String(g.phone || ""),
+          code: String(g.code || genCode()),
+          checkedIn: !!g.checkedIn,
+          checkedInAt: g.checkedInAt ? FB.Timestamp.fromDate(new Date(g.checkedInAt)) : null,
+          createdAt: FB.serverTimestamp()
+        });
+      }
+      await batch.commit();
+    }
+  }
+  alert(t("restoredOk"));
+}
+
+/* ---------- subscriptions + auth ---------- */
+function subscribeEvents() {
+  if (state.unsubEvents) state.unsubEvents();
+  state.unsubEvents = FB.onSnapshot(FB.query(FB.collection(FB.db, "events"), FB.where("ownerId", "==", state.user.uid)), snap => {
+    state.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.events.sort((a, b) => {
+      const ta = tsToDate(a.createdAt), tb = tsToDate(b.createdAt);
+      return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+    });
+    renderEvents();
+    if (state.currentEventId) renderEventDetail();
+    // per-event guest counts for the events list
+    for (const ev of state.events) watchCounts(ev.id);
+  });
+}
+
+const countWatchers = {};
+function watchCounts(evId) {
+  if (countWatchers[evId]) return;
+  countWatchers[evId] = FB.onSnapshot(FB.collection(FB.db, "events", evId, "guests"), snap => {
+    const gs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.guestCache[evId] = gs;
+    const ev = state.events.find(e => e.id === evId);
+    if (ev) {
+      ev._total = gs.length;
+      ev._in = gs.filter(g => g.checkedInAt).length;
+      renderEvents();
+    }
+  });
+}
+
+function wireAuth() {
+  FB.onAuthStateChanged(FB.auth, user => {
+    state.user = user;
+    if (user && !user.displayName) {
+      FB.updateProfile(user, { displayName: "Nour" }).catch(() => {});
+    }
+    show("btn-signout", !!user);
+    show("btn-export-json", !!user);
+    show("btn-import-json", !!user);
+    if (user) {
+      subscribeEvents();
+      showView(state.currentEventId ? "event" : "events");
+    } else {
+      if (state.unsubEvents) state.unsubEvents();
+      if (state.unsubGuests) state.unsubGuests();
+      state.events = []; state.guests = []; state.currentEventId = null;
+      showView("auth");
+    }
+  });
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  state.lang = "en";
+  state.guestCache = {};
+  applyI18n();
+  if (!configReady()) { showView("setup"); return; }
+  try {
+    await initFirebase();
+  } catch (e) {
+    showView("setup");
+    return;
+  }
+  wireAuth();
+  showView("auth");
+}
+
+/* ---------- wire UI ---------- */
+$("btn-lang").onclick = () => { state.lang = state.lang === "ar" ? "en" : "ar"; applyI18n(); renderEvents(); if (state.currentEventId) renderEventDetail(); };
+$("btn-save-event").onclick = () => saveEvent().catch(e => alert(e.message));
+$("btn-cancel-event").onclick = resetEventForm;
+$("btn-back").onclick = () => { state.currentEventId = null; if (state.unsubGuests) state.unsubGuests(); showView("events"); renderEvents(); };
+$("tab-dashboard").onclick = () => switchTab("dashboard");
+$("tab-guests").onclick = () => switchTab("guests");
+$("tab-scan").onclick = () => switchTab("scan");
+$("btn-add-guest").onclick = async () => {
+  const name = $("f-g-name").value.trim();
+  if (!name) { alert(t("guestNeeded")); return; }
+  await addGuest(name, $("f-g-type").value, $("f-g-phone").value);
+  $("f-g-name").value = "";
+};
+$("btn-bulk-add").onclick = async () => {
+  const lines = $("f-bulk").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let n = 0;
+  for (const line of lines) {
+    const parts = line.split(/[,،\t]/).map(p => p.trim());
+    await addGuest(parts[0], parts[1] || "", parts[2] || "");
+    n++;
+  }
+  $("f-bulk").value = "";
+  if (n) alert(n + " " + t("addedCount"));
+};
+$("btn-cam-start").onclick = startCamera;
+$("btn-cam-stop").onclick = stopCamera;
+$("btn-manual").onclick = () => { const v = $("f-manual").value; $("f-manual").value = ""; handleCode(v); };
+$("f-manual").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("btn-manual").click(); } });
+$("btn-export-csv").onclick = exportCsv;
+$("btn-print-all").onclick = () => printTickets(state.guests);
+$("btn-download-all").onclick = () => {
+  state.guests.forEach((g, i) => setTimeout(() => downloadGuestQr(g), i * 350));
+};
+$("btn-ticket-close").onclick = closeTicket;
+$("modal-back").addEventListener("click", e => { if (e.target === $("modal-back")) closeTicket(); });
+$("btn-ticket-download").onclick = () => { if (state.ticketGuest) downloadGuestQr(state.ticketGuest); };
+$("btn-ticket-print").onclick = () => { if (state.ticketGuest) printTickets([state.ticketGuest]); };
+$("btn-export-json").onclick = () => exportJson().catch(e => alert(e.message));
+$("btn-import-json").onclick = () => $("import-file").click();
+$("import-file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (f) importJson(f).catch(err => alert(err.message));
+  e.target.value = "";
+});
+$("btn-signin").onclick = async () => {
+  $("auth-error").textContent = "";
+  try {
+    await FB.signInWithEmailAndPassword(FB.auth, $("f-email").value.trim(), $("f-password").value);
+  } catch (e) {
+    $("auth-error").textContent = t("signInFailed");
+  }
+};
+$("f-password").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-signin").click(); });
+$("btn-signout").onclick = () => FB.signOut(FB.auth);
+
+boot();
+</script>
+</body>
+</html>

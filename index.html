@@ -490,6 +490,7 @@ const I18N = {
     waSaveMsg: "Save message",
     waSaved: "Saved",
     waNoPhone: "No phone number for this guest.",
+    waBadPhone: "This number needs a country code — enter it like +44 7700 900123.",
     phoneRequired: "Phone number is required — WhatsApp sends to this number.",
     skippedNoPhone: "skipped (no phone number)",
     msgCode: "Code",
@@ -593,6 +594,7 @@ I18N.ar = {
   waSaveMsg: "حفظ الرسالة",
   waSaved: "تم الحفظ",
   waNoPhone: "مفيش رقم موبايل للضيف ده.",
+  waBadPhone: "الرقم ده محتاج كود الدولة — اكتبه زي +44 7700 900123.",
   phoneRequired: "رقم الموبايل مطلوب — الواتساب بيتبعت على الرقم ده.",
   skippedNoPhone: "اتخطّوا (من غير رقم موبايل)",
   msgCode: "الكود",
@@ -1025,8 +1027,12 @@ function showScanResult(kind, title, name, detail) {
 function normPhone(p) {
   let d = String(p || "").replace(/[^0-9]/g, "");
   if (!d) return "";
-  if (d.startsWith("00")) d = d.slice(2);
-  if (d.startsWith("0")) d = "20" + d.slice(1);
+  if (d.startsWith("00")) return d.slice(2);
+  if (d.startsWith("0")) {
+    if (/^01\d{9}$/.test(d)) return "20" + d.slice(1);
+    return null;
+  }
+  if (/^1\d{9}$/.test(d)) return "20" + d;
   return d;
 }
 function buildWaMessage(g) {
@@ -1047,6 +1053,7 @@ function buildWaMessage(g) {
 }
 async function sendGuestWhatsApp(g) {
   const phone = normPhone(g.phone);
+  if (phone === null) { alert(t("waBadPhone")); return; }
   if (!phone) { alert(t("waNoPhone")); return; }
   const text = buildWaMessage(g);
   try {

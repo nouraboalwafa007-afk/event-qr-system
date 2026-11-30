@@ -4,107 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>QR Event Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%270%200%2048%2048%27%20aria-hidden%3D%27true%27%3E%3Crect%20x%3D%271.5%27%20y%3D%271.5%27%20width%3D%2745%27%20height%3D%2745%27%20rx%3D%2711%27%20fill%3D%27%2314213D%27%2F%3E%3Ccircle%20cx%3D%271.5%27%20cy%3D%2724%27%20r%3D%274%27%20fill%3D%27%23F6F1E7%27%2F%3E%3Ccircle%20cx%3D%2746.5%27%20cy%3D%2724%27%20r%3D%274%27%20fill%3D%27%23F6F1E7%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2710%27%20width%3D%2711%27%20height%3D%2711%27%20rx%3D%271.5%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%272.5%27%2F%3E%3Crect%20x%3D%2713.5%27%20y%3D%2713.5%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23C9A227%27%2F%3E%3Crect%20x%3D%2727%27%20y%3D%2710%27%20width%3D%2711%27%20height%3D%2711%27%20rx%3D%271.5%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%272.5%27%2F%3E%3Crect%20x%3D%2730.5%27%20y%3D%2713.5%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23C9A227%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2727%27%20width%3D%2711%27%20height%3D%2711%27%20rx%3D%271.5%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%272.5%27%2F%3E%3Crect%20x%3D%2713.5%27%20y%3D%2730.5%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23C9A227%27%2F%3E%3Cpath%20d%3D%27M27%2031l3.5%203.5L38%2027%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="site-kind" content="software">
 <meta name="description" content="QR Event Manager — create events, manage guests, and check in attendees with QR codes.">
-<meta name="theme-color" content="#0a0f1c">
+<meta name="theme-color" content="#F6F1E7">
 <style>
 :root{
-  --bg:#0a0f1c; --surface:rgba(17,26,46,.72); --surface2:rgba(22,34,58,.72); --border:rgba(255,255,255,.09);
-  --gold:#e3b64f; --gold-soft:rgba(227,182,79,.14); --text:#eef2f8; --muted:#9aa7bd;
-  --ok:#35c48d; --ok-soft:rgba(53,196,141,.14); --warn:#f0a13c; --warn-soft:rgba(240,161,60,.14);
-  --danger:#e5604f; --danger-soft:rgba(229,96,79,.14);
-  --radius:14px; --pad:16px;
+  --paper:#F6F1E7; --card:#FFFDF7; --paper2:#EFE8D6; --rule:#D8CDB4;
+  --ink:#14213D; --ink-soft:#4A5A75; --muted:#6B7A90;
+  --gold:#B98A2F; --gold-deep:#8C6A1F; --gold-soft:#F0E7D2;
+  --seal:#8C2F39; --seal-soft:#F6E3E4; --seal-line:#E3C4C6;
+  --ok:#2E7D5B; --ok-soft:#E3EFE8; --ok-line:#BFDCC9;
+  --warn:#A8741A; --warn-soft:#F5EAD3; --warn-line:#E3CE9E;
+  --night:#101D33; --night2:#182A47; --night-text:#F2EDE3; --night-muted:#9AA8C2; --night-line:#2A3D61;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(900px 520px at 85% -10%,rgba(227,182,79,.16),transparent 60%),radial-gradient(720px 520px at -10% 110%,rgba(53,196,141,.09),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;min-height:100vh}
-.skip{position:absolute;inset-inline-start:8px;top:-48px;background:var(--gold);color:#1a1405;padding:8px 14px;border-radius:8px;z-index:99;transition:top .2s}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Public Sans","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;min-height:100vh}
+.skip{position:absolute;inset-inline-start:8px;top:-48px;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:8px;z-index:99;transition:top .2s}
 .skip:focus{top:8px}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(10,15,28,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;flex:1;min-width:0}
-.brand .mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--gold-soft);border:1px solid rgba(227,182,79,.4);display:grid;place-items:center}
-.brand .mark svg{width:20px;height:20px;stroke:var(--gold)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--gold);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:700;font-size:1.3rem;color:var(--ink);flex:1;min-width:0}
+.brand .mark{width:36px;height:36px;flex:0 0 auto;border-radius:9px;overflow:hidden}
+.brand .mark svg{width:36px;height:36px;display:block}
 .top-actions{display:flex;gap:8px;align-items:center}
-.whoami{font-size:.82rem;color:var(--muted);font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{max-width:760px;margin:0 auto;padding:20px 16px 90px}
-h1{font-size:1.45rem;margin:6px 0 2px}
-h2{font-size:1.1rem;margin:0 0 12px}
+.whoami{font-size:.85rem;color:var(--ink-soft);font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:22px 16px 90px}
+h1{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:1.65rem;font-weight:700;line-height:1.15;margin:6px 0 2px}
+h2{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:1.3rem;font-weight:700;line-height:1.2;margin:0 0 12px}
 .sub{color:var(--muted);font-size:.92rem;margin:0 0 18px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:9px 14px;font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s;font-family:inherit}
-.btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.btn:active{transform:translateY(1px);box-shadow:none}
-.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.auth-card{text-align:center}
+.auth-card .field{text-align:start}
+.auth-mark{width:56px;height:56px;margin:4px auto 14px}
+.auth-mark svg{width:56px;height:56px;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .12s,transform .12s;font-family:inherit}
+.btn:hover{background:var(--paper2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#1E3050}
 .btn.ghost{background:transparent}
-.btn.danger{color:var(--danger);border-color:rgba(229,96,79,.4);background:var(--danger-soft)}
+.btn.danger{color:var(--seal);border-color:var(--seal-line);background:var(--seal-soft)}
 .btn.small{padding:6px 10px;font-size:.82rem;border-radius:8px}
 .btn.block{width:100%}
-.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 .btn:focus-visible,.icon-btn:focus-visible,.backlink:focus-visible,.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:600px){.top-actions .btn{min-height:44px}}
 .field{margin-bottom:12px}
-.field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:600}
-.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit}
-.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(227,182,79,.5);outline-offset:1px}
+.field label{display:block;font-size:.82rem;color:var(--ink-soft);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;background:var(--card);border:1px solid var(--rule);color:var(--ink);border-radius:6px;padding:10px 12px;font-size:.95rem;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(185,138,47,.55);outline-offset:1px}
 .field textarea{min-height:110px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>.field{flex:1;min-width:140px}
 .grid{display:grid;gap:12px}
-.grid.stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.stat .num{font-size:1.7rem;font-weight:800;line-height:1.1}
-.stat .lbl{font-size:.78rem;color:var(--muted);margin-top:3px}
-.stat.gold .num{color:var(--gold)} .stat.ok .num{color:var(--ok)} .stat.warn .num{color:var(--warn)}
-.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.grid.stats{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin:6px 0 4px}
+.stat{flex:1;min-width:110px;padding:0 16px;border-inline-start:1px solid var(--rule)}
+.stat:first-child{border-inline-start:0;padding-inline-start:0}
+.stat .num{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;font-weight:700;line-height:1.05}
+.stat .lbl{font-size:.8rem;color:var(--muted);margin-top:2px}
+.stat.gold .num{color:var(--ink)} .stat.ok .num{color:var(--ok)} .stat.warn .num{color:var(--warn)}
+.progress{height:6px;background:var(--paper2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
 .progress>div{height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
-.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;margin:16px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 6px;font-size:.9rem;font-weight:700;border-radius:9px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
-.tabs button.active{background:var(--gold);color:#1a1405}
-.event-card{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin:18px 0 4px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:10px 2px;margin-inline-end:22px;font-size:.92rem;font-weight:700;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;cursor:pointer;font-family:inherit}
+.tabs button.active{color:var(--ink);border-bottom-color:var(--gold)}
+.event-card{position:relative;padding:16px 16px 16px 16px;padding-inline-start:36px}
+.event-card .perf{position:absolute;inset-inline-start:15px;top:16px;bottom:16px;border-inline-start:1px dashed var(--gold)}
+.event-card .perf::before,.event-card .perf::after{content:"";position:absolute;inset-inline-start:-6.5px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1px solid var(--rule)}
+.event-card .perf::before{top:-8px}
+.event-card .perf::after{bottom:-8px}
 .event-card .meta{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 14px}
-.event-card .counts{display:flex;gap:14px;font-size:.85rem}
-.event-card .counts b{color:var(--gold)}
-.event-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.guest-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.event-card .counts{display:flex;gap:16px;font-size:.85rem;color:var(--ink-soft)}
+.event-card .counts b{color:var(--ink)}
+.event-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.list{display:flex;flex-direction:column;margin-top:6px;border-top:1px solid var(--rule)}
+.guest-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--rule)}
 .guest-row .info{flex:1;min-width:0}
 .guest-row .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guest-row .sub2{font-size:.78rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:700}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
 .badge.pending{background:var(--warn-soft);color:var(--warn)}
-.badge.type{background:var(--gold-soft);color:var(--gold)}
-.icon-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);width:34px;height:34px;flex:0 0 auto;border-radius:9px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.badge.type{background:var(--gold-soft);color:var(--gold-deep)}
+.icon-btn{border:1px solid var(--rule);background:var(--card);color:var(--ink);width:34px;height:34px;flex:0 0 auto;border-radius:8px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
 .icon-btn:hover{transform:translateY(-1px)}
 .icon-btn:active{transform:translateY(1px)}
 .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.icon-btn.danger{color:var(--danger);border-color:rgba(229,96,79,.4)}
-.empty{color:var(--muted);text-align:center;padding:34px 10px;border:1px dashed var(--border);border-radius:var(--radius);font-size:.92rem}
-.modal-back{position:fixed;inset:0;background:rgba(4,7,14,.78);z-index:50;display:grid;place-items:center;padding:16px}
-.modal{background:rgba(17,26,46,.92);border:1px solid var(--border);border-radius:18px;padding:22px;max-width:380px;width:100%;max-height:90vh;overflow:auto;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.icon-btn.danger{color:var(--seal);border-color:var(--seal-line)}
+.empty{color:var(--muted);text-align:center;padding:34px 10px;border:1px dashed var(--rule);border-radius:6px;font-size:.92rem}
+.modal-back{position:fixed;inset:0;background:rgba(20,33,61,.62);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--night);color:var(--night-text);border:1px solid rgba(185,138,47,.55);border-radius:14px;padding:24px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
+.modal .btn{background:transparent;color:var(--night-text);border-color:rgba(242,237,227,.35)}
+.modal .btn:hover{background:rgba(242,237,227,.08)}
 .ticket{text-align:center}
-.ticket .t-event{font-weight:800;font-size:1.05rem}
-.ticket .t-meta{color:var(--muted);font-size:.82rem;margin:2px 0 12px}
-.ticket .t-qr{background:#fff;border-radius:14px;padding:14px;display:inline-block;margin:6px 0}
+.ticket .t-event{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:1.3rem;color:var(--night-text)}
+.ticket .t-meta{color:var(--night-muted);font-size:.82rem;margin:2px 0 12px}
+.ticket .t-qr{background:#fff;border-radius:10px;padding:14px;display:inline-block;margin:6px 0}
 .ticket .t-qr canvas,.ticket .t-qr img{display:block;width:190px;height:190px}
-.ticket .t-name{font-size:1.25rem;font-weight:800;margin-top:8px}
-.ticket .t-type{color:var(--gold);font-weight:700;font-size:.88rem}
-.ticket .t-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:var(--muted);margin-top:8px;font-size:.95rem}
-.scan-result{border-radius:var(--radius);padding:18px;margin-top:14px;border:1px solid var(--border);display:none}
+.ticket .t-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;font-weight:700;margin-top:8px}
+.ticket .t-type{color:#D9B45B;font-weight:700;font-size:.88rem}
+.ticket .t-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:var(--night-muted);margin-top:8px;font-size:.95rem}
+.card.dark{background:var(--night);color:var(--night-text);border-color:var(--night-line)}
+.card.dark h2{color:var(--night-text)}
+.card.dark .field label{color:var(--night-muted)}
+.card.dark .field input,.card.dark .field textarea{background:#0B1526;border-color:var(--night-line);color:var(--night-text)}
+.card.dark .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.card.dark .btn.primary:hover{background:#C99F3F}
+.card.dark .btn.danger{color:#F0A8A0;border-color:rgba(240,168,160,.4);background:rgba(140,47,57,.25)}
+.scan-result{border-radius:8px;padding:18px;margin-top:14px;border:1px solid var(--rule);display:none}
 .scan-result.show{display:block}
-.scan-result.ok{background:var(--ok-soft);border-color:rgba(53,196,141,.45)}
-.scan-result.warn{background:var(--warn-soft);border-color:rgba(240,161,60,.45)}
-.scan-result.err{background:var(--danger-soft);border-color:rgba(229,96,79,.45)}
+.scan-result.ok{background:var(--ok-soft);border-color:var(--ok-line)}
+.scan-result.warn{background:var(--warn-soft);border-color:var(--warn-line)}
+.scan-result.err{background:var(--seal-soft);border-color:var(--seal-line)}
 .scan-result .sr-title{font-weight:800;font-size:1.05rem}
-.scan-result.ok .sr-title{color:var(--ok)} .scan-result.warn .sr-title{color:var(--warn)} .scan-result.err .sr-title{color:var(--danger)}
-.scan-result .sr-name{font-size:1.35rem;font-weight:800;margin:6px 0 2px}
-.scan-result .sr-detail{color:var(--text);font-size:.9rem;opacity:.85}
-#reader{width:100%;border-radius:var(--radius);overflow:hidden;background:#000}
-#reader video{border-radius:var(--radius)}
-.cam-note{color:var(--muted);font-size:.85rem;margin-top:10px}
-.backlink{background:none;border:0;color:var(--muted);font-size:.9rem;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-weight:600}
-.backlink:hover{color:var(--text)}
+.scan-result.ok .sr-title{color:var(--ok)} .scan-result.warn .sr-title{color:var(--warn)} .scan-result.err .sr-title{color:var(--seal)}
+.scan-result .sr-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;font-weight:700;margin:6px 0 2px}
+.scan-result .sr-detail{color:var(--ink);font-size:.9rem;opacity:.85}
+#reader{width:100%;border-radius:8px;overflow:hidden;background:#000}
+#reader video{border-radius:8px}
+.cam-note{color:var(--night-muted);font-size:.85rem;margin-top:10px}
+.backlink{background:none;border:0;color:var(--ink-soft);font-size:.9rem;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-weight:600}
+.backlink:hover{color:var(--ink)}
 .section-gap{margin-top:22px}
 #print-area{display:none}
 .footer-note{text-align:center;color:var(--muted);font-size:.75rem;margin-top:40px}
@@ -118,7 +143,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
   #print-area .pt-event{font-weight:700;font-size:.85rem}
   #print-area .pt-meta{color:#555;font-size:.72rem}
   #print-area .pt-name{font-weight:800;font-size:1rem;margin-top:4px}
-  #print-area .pt-type{color:#8a6d1f;font-size:.78rem;font-weight:700}
+  #print-area .pt-type{color:#8C6A1F;font-size:.78rem;font-weight:700}
   #print-area .pt-code{font-family:monospace;letter-spacing:2px;color:#555;font-size:.8rem;margin-top:4px}
 }
 </style>
@@ -127,7 +152,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
 <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
 <header class="topbar">
   <div class="brand">
-    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg></span>
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#14213D"/><circle cx="1.5" cy="24" r="4" fill="#F6F1E7"/><circle cx="46.5" cy="24" r="4" fill="#F6F1E7"/><rect x="10" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="13.5" y="13.5" width="4" height="4" fill="#C9A227"/><rect x="27" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="30.5" y="13.5" width="4" height="4" fill="#C9A227"/><rect x="10" y="27" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="13.5" y="30.5" width="4" height="4" fill="#C9A227"/><path d="M27 31l3.5 3.5L38 27" fill="none" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span data-i18n="appTitle">QR Event Manager</span>
   </div>
   <div class="top-actions">
@@ -157,7 +182,8 @@ h2{font-size:1.1rem;margin:0 0 12px}
 
   <!-- Sign-in view -->
   <section id="view-auth" hidden>
-    <div class="card" style="max-width:420px;margin:30px auto 0">
+    <div class="card auth-card" style="max-width:420px;margin:30px auto 0">
+      <div class="auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#14213D"/><circle cx="1.5" cy="24" r="4" fill="#F6F1E7"/><circle cx="46.5" cy="24" r="4" fill="#F6F1E7"/><rect x="10" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="13.5" y="13.5" width="4" height="4" fill="#C9A227"/><rect x="27" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="30.5" y="13.5" width="4" height="4" fill="#C9A227"/><rect x="10" y="27" width="11" height="11" rx="1.5" fill="none" stroke="#C9A227" stroke-width="2.5"/><rect x="13.5" y="30.5" width="4" height="4" fill="#C9A227"/><path d="M27 31l3.5 3.5L38 27" fill="none" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 data-i18n="signInTitle">Organizer sign in</h1>
       <p class="sub" data-i18n="signInSub">Only organizer accounts can open the dashboard.</p>
       <div class="field"><label data-i18n="email">Email</label><input id="f-email" type="email" autocomplete="username"></div>
@@ -221,6 +247,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
           <div class="field" style="flex:2"><label data-i18n="guestName">Name</label><input id="f-g-name" type="text"></div>
           <div class="field"><label data-i18n="ticketType">Ticket type</label><input id="f-g-type" type="text" list="type-list"><datalist id="type-list"></datalist></div>
           <div class="field"><label data-i18n="phone">Phone</label><input id="f-g-phone" type="tel"></div>
+          <div class="field"><label data-i18n="companions">Companions</label><input id="f-g-comp" type="number" min="0" step="1" value="0"></div>
         </div>
         <button class="btn primary" id="btn-add-guest" data-i18n="addGuestBtn">Add guest</button>
       </div>
@@ -235,7 +262,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
     </div>
 
     <div id="panel-scan" hidden>
-      <div class="card">
+      <div class="card dark">
         <h2 data-i18n="scanTitle">Scan a ticket</h2>
         <div id="reader-wrap" hidden>
           <div id="reader"></div>
@@ -246,7 +273,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
         </div>
         <p class="cam-note" id="cam-note"></p>
       </div>
-      <div class="card section-gap">
+      <div class="card dark section-gap">
         <h2 data-i18n="manualTitle">Enter code manually</h2>
         <div class="row" style="flex-wrap:nowrap">
           <div class="field" style="flex:1;margin-bottom:0"><input id="f-manual" type="text" autocomplete="off" autocapitalize="characters" data-i18n-ph="manualPh" placeholder="e.g. K7F2-9Q3XA8B2"></div>
@@ -392,8 +419,9 @@ const I18N = {
     ticketType: "Ticket type",
     addGuestBtn: "Add guest",
     bulkAdd: "Bulk add",
-    bulkHint: "One guest per line: Name, Ticket type, Phone (type and phone optional)",
+    bulkHint: "One guest per line: Name, Ticket type, Phone, Companions (type, phone and companions optional)",
     phone: "Phone",
+    companions: "Companions",
     bulkAddBtn: "Add all",
     guests: "Guests",
     confirmDeleteGuest: "Delete this guest?",
@@ -479,7 +507,8 @@ I18N.ar = {
   ticketType: "نوع التذكرة",
   addGuestBtn: "إضافة الضيف",
   bulkAdd: "إضافة جماعية",
-  bulkHint: "ضيف في كل سطر: الاسم، نوع التذكرة، الموبايل (النوع والموبايل اختياري)",
+  bulkHint: "ضيف في كل سطر: الاسم، نوع التذكرة، الموبايل، المرافقون (النوع والموبايل والمرافقون اختياري)",
+  companions: "المرافقون",
   phone: "الموبايل",
   bulkAddBtn: "إضافة الكل",
   guests: "الضيوف",
@@ -620,7 +649,8 @@ function renderEvents() {
   }
   list.innerHTML = state.events.map(ev => `
     <div class="card event-card">
-      <div style="font-weight:800;font-size:1.05rem">${esc(ev.name)}</div>
+      <span class="perf" aria-hidden="true"></span>
+      <div style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.3rem;line-height:1.2">${esc(ev.name)}</div>
       <div class="meta">
         ${ev.date ? `<span>${esc(fmtDate(ev.date))}</span>` : ""}
         ${ev.venue ? `<span>${esc(ev.venue)}</span>` : ""}
@@ -722,7 +752,7 @@ function renderEventDetail() {
   const bits = [];
   if (ev.date) bits.push(fmtDate(ev.date));
   if (ev.venue) bits.push(ev.venue);
-  $("ev-meta").textContent = bits.join(" · ");
+  $("ev-meta").textContent = bits.join(", ");
   renderDashboard();
   renderGuests();
 }
@@ -730,8 +760,8 @@ function renderEventDetail() {
 function renderDashboard() {
   const ev = currentEvent();
   if (!ev) return;
-  const total = state.guests.length;
-  const inN = state.guests.filter(g => g.checkedInAt).length;
+  const total = state.guests.reduce((a, g) => a + partySize(g), 0);
+  const inN = state.guests.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0);
   const left = total - inN;
   $("stats").innerHTML = `
     <div class="stat gold"><div class="num">${total}</div><div class="lbl">${esc(t("statTotal"))}</div></div>
@@ -757,6 +787,7 @@ function renderDashList() {
         <div class="sub2">
           ${g.ticketType ? `<span class="badge type">${esc(g.ticketType)}</span>` : ""}
           <span>${esc(g.code)}</span>
+          ${g.companions > 0 ? `<span class="badge type">${esc(compText(g.companions))}</span>` : ""}
           ${g.checkedInAt ? `<span>${esc(t("at"))} ${esc(fmtTime(g.checkedInAt))}</span>` : ""}
         </div>
       </div>
@@ -784,13 +815,21 @@ function subscribeGuests(evId) {
   });
 }
 
-async function addGuest(name, type, phone) {
+function partySize(g) { return 1 + (parseInt(g.companions, 10) || 0); }
+function compText(n) {
+  n = parseInt(n, 10) || 0;
+  if (!n) return "";
+  return state.lang === "ar" ? "+" + n + " مرافق" : (n === 1 ? "+1 companion" : "+" + n + " companions");
+}
+
+async function addGuest(name, type, phone, comp) {
   const evId = state.currentEventId;
   if (!evId || !name) return;
   await FB.addDoc(FB.collection(FB.db, "events", evId, "guests"), {
     name: name.trim(),
     ticketType: (type || "").trim(),
     phone: (phone || "").trim(),
+    companions: Math.max(0, parseInt(comp, 10) || 0),
     code: genCode(),
     checkedIn: false,
     checkedInAt: null,
@@ -818,6 +857,7 @@ function renderGuests() {
         <div class="sub2">
           ${g.ticketType ? `<span class="badge type">${esc(g.ticketType)}</span>` : ""}
           <span>${esc(g.code)}</span>
+          ${g.companions > 0 ? `<span class="badge type">${esc(compText(g.companions))}</span>` : ""}
           ${g.phone ? `<span>${esc(g.phone)}</span>` : ""}
         </div>
       </div>
@@ -841,10 +881,11 @@ function openTicket(gid) {
   const ev = currentEvent() || {};
   $("ticket-content").innerHTML = `
     <div class="t-event">${esc(ev.name || "")}</div>
-    <div class="t-meta">${esc([ev.date ? fmtDate(ev.date) : "", ev.place || ""].filter(Boolean).join(" · "))}</div>
+    <div class="t-meta">${esc([ev.date ? fmtDate(ev.date) : "", ev.place || ""].filter(Boolean).join(", "))}</div>
     <div class="t-qr" id="ticket-qr"></div>
     <div class="t-name" id="ticket-name">${esc(g.name)}</div>
     ${g.ticketType ? `<div class="t-type">${esc(g.ticketType)}</div>` : ""}
+    ${g.companions > 0 ? `<div class="t-type">${esc(compText(g.companions))}</div>` : ""}
     <div class="t-code">${esc(g.code)}</div>`;
   $("ticket-qr").appendChild(makeQrCanvas(g.code, 220));
   show("modal-back", true);
@@ -860,10 +901,11 @@ function ticketPrintHtml(g, ev) {
   const canvas = makeQrCanvas(g.code, 340);
   return `<div class="pticket">
     <div class="pt-event">${esc(ev && ev.name || "")}</div>
-    <div class="pt-meta">${esc([ev && ev.date ? fmtDate(ev.date) : "", ev && ev.place || ""].filter(Boolean).join(" · "))}</div>
+    <div class="pt-meta">${esc([ev && ev.date ? fmtDate(ev.date) : "", ev && ev.place || ""].filter(Boolean).join(", "))}</div>
     <img src="${canvas.toDataURL("image/png")}" alt="QR">
     <div class="pt-name">${esc(g.name)}</div>
     ${g.ticketType ? `<div class="pt-type">${esc(g.ticketType)}</div>` : ""}
+    ${g.companions > 0 ? `<div class="pt-type">${esc(compText(g.companions))}</div>` : ""}
     <div class="pt-code">${esc(g.code)}</div>
   </div>`;
 }
@@ -877,10 +919,10 @@ function printTickets(guests) {
 function exportCsv() {
   const ev = currentEvent();
   if (!ev) return;
-  const rows = [["name", "ticket_type", "phone", "code", "checked_in", "checked_in_at"]];
+  const rows = [["name", "ticket_type", "phone", "companions", "code", "checked_in", "checked_in_at"]];
   for (const g of state.guests) {
     const d = tsToDate(g.checkedInAt);
-    rows.push([g.name || "", g.ticketType || "", g.phone || "", g.code || "", g.checkedIn ? "yes" : "no", d ? d.toISOString() : ""]);
+    rows.push([g.name || "", g.ticketType || "", g.phone || "", g.companions || 0, g.code || "", g.checkedIn ? "yes" : "no", d ? d.toISOString() : ""]);
   }
   const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   downloadBlob(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), (ev.name || "event") + "-guests.csv");
@@ -916,10 +958,11 @@ async function handleCode(raw) {
       tx.update(ref, { checkedIn: true, checkedInAt: FB.serverTimestamp() });
       return { status: "ok" };
     });
+    const party = [g.ticketType, compText(g.companions)].filter(Boolean).join(", ");
     if (outcome.status === "ok") {
-      showScanResult("ok", t("resOk"), g.name, g.ticketType || "");
+      showScanResult("ok", t("resOk"), g.name, party);
     } else if (outcome.status === "dup") {
-      showScanResult("warn", t("resDup"), g.name, t("at") + " " + fmtTime(outcome.at));
+      showScanResult("warn", t("resDup"), g.name, [party, t("at") + " " + fmtTime(outcome.at)].filter(Boolean).join(", "));
     } else {
       showScanResult("err", t("resErr"), g.code, "");
     }
@@ -1019,7 +1062,7 @@ function subscribeEvents() {
     // the fresh event objects lose _total/_in on every refresh)
     for (const ev of state.events) {
       const gs = state.guestCache[ev.id];
-      if (gs) { ev._total = gs.length; ev._in = gs.filter(g => g.checkedInAt).length; }
+      if (gs) { ev._total = gs.reduce((a, g) => a + partySize(g), 0); ev._in = gs.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0); }
       watchCounts(ev.id);
     }
     renderEvents();
@@ -1035,8 +1078,8 @@ function watchCounts(evId) {
     state.guestCache[evId] = gs;
     const ev = state.events.find(e => e.id === evId);
     if (ev) {
-      ev._total = gs.length;
-      ev._in = gs.filter(g => g.checkedInAt).length;
+      ev._total = gs.reduce((a, g) => a + partySize(g), 0);
+      ev._in = gs.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0);
       renderEvents();
     }
   });
@@ -1095,15 +1138,15 @@ $("tab-scan").onclick = () => switchTab("scan");
 $("btn-add-guest").onclick = async () => {
   const name = $("f-g-name").value.trim();
   if (!name) { alert(t("guestNeeded")); return; }
-  await addGuest(name, $("f-g-type").value, $("f-g-phone").value);
-  $("f-g-name").value = "";
+  await addGuest(name, $("f-g-type").value, $("f-g-phone").value, $("f-g-comp").value);
+  $("f-g-name").value = ""; $("f-g-comp").value = "0";
 };
 $("btn-bulk-add").onclick = async () => {
   const lines = $("f-bulk").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let n = 0;
   for (const line of lines) {
     const parts = line.split(/[,،\t]/).map(p => p.trim());
-    await addGuest(parts[0], parts[1] || "", parts[2] || "");
+    await addGuest(parts[0], parts[1] || "", parts[2] || "", parts[3] || "");
     n++;
   }
   $("f-bulk").value = "";

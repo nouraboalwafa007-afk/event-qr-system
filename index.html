@@ -377,7 +377,8 @@ const state = {
   unsubGuests: null,
   scanner: null,
   lastScan: { code: null, at: 0 },
-  ticketGuest: null
+  ticketGuest: null,
+  sessionPhones: new Set()
 };
 
 let FB = null; // firebase modules, loaded on demand
@@ -491,6 +492,8 @@ const I18N = {
     waSaved: "Saved",
     waNoPhone: "No phone number for this guest.",
     waBadPhone: "This number needs a country code — enter it like +44 7700 900123.",
+    phoneDup: "This phone number is already used by another guest in this event.",
+    skippedDup: "skipped (phone already used)",
     phoneRequired: "Phone number is required — WhatsApp sends to this number.",
     skippedNoPhone: "skipped (no phone number)",
     msgCode: "Code",
@@ -595,6 +598,8 @@ I18N.ar = {
   waSaved: "تم الحفظ",
   waNoPhone: "مفيش رقم موبايل للضيف ده.",
   waBadPhone: "الرقم ده محتاج كود الدولة — اكتبه زي +44 7700 900123.",
+  phoneDup: "رقم الموبايل ده مستخدم لضيف تاني في نفس الإيفنت.",
+  skippedDup: "اتخطّوا (الموبايل مستخدم قبل كده)",
   phoneRequired: "رقم الموبايل مطلوب — الواتساب بيتبعت على الرقم ده.",
   skippedNoPhone: "اتخطّوا (من غير رقم موبايل)",
   msgCode: "الكود",
@@ -816,6 +821,7 @@ async function deleteEvent(id) {
 /* ---------- event detail ---------- */
 function openEvent(id) {
   state.currentEventId = id;
+  state.sessionPhones = new Set();
   subscribeGuests(id);
   showView("event");
   renderEventDetail();
@@ -906,6 +912,8 @@ async function addGuest(name, type, phone, comp) {
   const evId = state.currentEventId;
   if (!evId || !name) return false;
   if (!String(phone || "").trim()) return false;
+  const cp = canonPhone(phone);
+  if (cp && (state.sessionPhones.has(cp) || state.guests.some(g => canonPhone(g.phone) === cp))) return "dup";
   await FB.addDoc(FB.collection(FB.db, "events", evId, "guests"), {
     name: name.trim(),
     ticketType: (type || "").trim(),
@@ -916,6 +924,7 @@ async function addGuest(name, type, phone, comp) {
     checkedInAt: null,
     createdAt: FB.serverTimestamp()
   });
+  if (cp) state.sessionPhones.add(cp);
   return true;
 }
 
@@ -1024,16 +1033,19 @@ function showScanResult(kind, title, name, detail) {
     (detail ? `<div class="sr-detail">${esc(detail)}</div>` : "");
 }
 
-function normPhone(p) {
+function canonPhone(p) {
   let d = String(p || "").replace(/[^0-9]/g, "");
   if (!d) return "";
   if (d.startsWith("00")) return d.slice(2);
-  if (d.startsWith("0")) {
-    if (/^01\d{9}$/.test(d)) return "20" + d.slice(1);
-    return null;
-  }
+  if (d.startsWith("0") && /^01\d{9}$/.test(d)) return "20" + d.slice(1);
   if (/^1\d{9}$/.test(d)) return "20" + d;
   return d;
+}
+function normPhone(p) {
+  const raw = String(p || "").replace(/[^0-9]/g, "");
+  if (!raw) return "";
+  if (raw.startsWith("0") && !raw.startsWith("00") && !/^01\d{9}$/.test(raw)) return null;
+  return canonPhone(p);
 }
 function buildWaMessage(g) {
   const ev = currentEvent() || {};
@@ -1268,7 +1280,12 @@ $("btn-add-guest").onclick = async () => {
   if (!name) { alert(t("guestNeeded")); return; }
   const phone = $("f-g-phone").value.trim();
   if (!phone) { alert(t("phoneRequired")); $("f-g-phone").focus(); return; }
-  await addGuest(name, $("f-g-type").value, phone, $("f-g-comp").value);
+  const r = await addGuest(name, $("f-g-type").value, phone, $("f-g-comp").value);
+  if (r === "dup") {
+    const ex = state.guests.find(g => canonPhone(g.phone) === canonPhone(phone));
+    alert(t("phoneDup") + (ex ? " (" + ex.name + ")" : ""));
+    return;
+  }
   $("f-g-name").value = ""; $("f-g-comp").value = "0";
 };
 $("import-excel").addEventListener("change", async e => {
@@ -1288,18 +1305,21 @@ $("import-excel").addEventListener("change", async e => {
     for (const k of Object.keys(row)) { if (keys.includes(normH(k))) return String(row[k] == null ? "" : row[k]); }
     return "";
   };
-  let n = 0, skipped = 0;
+  let n = 0, skipped = 0, dupN = 0;
   for (const row of rows) {
     const name = pick(row, ["name", "guest", "guest name", "الاسم", "اسم الضيف"]).trim();
     if (!name) continue;
-    if (await addGuest(name,
+    const r = await addGuest(name,
       pick(row, ["ticket type", "type", "ticket", "نوع التذكرة", "النوع"]),
       pick(row, ["phone", "mobile", "tel", "الموبايل", "الهاتف", "رقم الموبايل"]),
-      pick(row, ["companions", "companion", "guests", "مرافقون", "المرافقون", "عدد المرافقين"]))) n++;
+      pick(row, ["companions", "companion", "guests", "مرافقون", "المرافقون", "عدد المرافقين"]));
+    if (r === true) n++;
+    else if (r === "dup") dupN++;
     else skipped++;
   }
   let msg = n ? n + " " + t("addedCount") : "";
   if (skipped) msg += (msg ? ", " : "") + skipped + " " + t("skippedNoPhone");
+  if (dupN) msg += (msg ? ", " : "") + dupN + " " + t("skippedDup");
   if (msg) alert(msg);
 });
 $("btn-wa-save").onclick = async () => {
@@ -1313,16 +1333,19 @@ $("btn-wa-save").onclick = async () => {
 };
 $("btn-bulk-add").onclick = async () => {
   const lines = $("f-bulk").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let n = 0, skipped = 0;
+  let n = 0, skipped = 0, dupN = 0;
   for (const line of lines) {
     const parts = line.split(/[,،\t]/).map(p => p.trim());
     if (!parts[0]) continue;
-    if (await addGuest(parts[0], parts[1] || "", parts[2] || "", parts[3] || "")) n++;
+    const r = await addGuest(parts[0], parts[1] || "", parts[2] || "", parts[3] || "");
+    if (r === true) n++;
+    else if (r === "dup") dupN++;
     else skipped++;
   }
   $("f-bulk").value = "";
   let msg = n ? n + " " + t("addedCount") : "";
   if (skipped) msg += (msg ? ", " : "") + skipped + " " + t("skippedNoPhone");
+  if (dupN) msg += (msg ? ", " : "") + dupN + " " + t("skippedDup");
   if (msg) alert(msg);
 };
 $("btn-cam-start").onclick = startCamera;

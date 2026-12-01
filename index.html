@@ -173,7 +173,7 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
 .team-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .team-row .em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
 .logo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-.logo-row img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;border:1px solid var(--line)}
+.logo-row img{width:72px;height:72px;object-fit:contain;background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/14px 14px;border-radius:10px;padding:3px;border:1px solid var(--line)}
 .logo-row .lbl{color:var(--muted);font-size:.82rem;font-weight:600}
 </style>
 </head>
@@ -828,7 +828,35 @@ function currentLogoImg() { const ev = currentEvent(); return ev && ev.logo ? (l
 
 // One function draws every QR (ticket, PNG download, print, WhatsApp image).
 // No logo: level M, exactly as before. With a logo: level H and the logo at
-// about 22% of the QR width on a white rounded square in the centre.
+// about 28% of the QR width, on a white rounded box shaped to the logo
+// (wide logos get a wide flat box, not a square with a thin strip).
+// The white box stays on purpose: a transparent logo drawn straight onto
+// the QR modules would break scanning.
+const logoBoxCache = new WeakMap();
+// Bounding box of the logo's opaque pixels (trims transparent padding,
+// e.g. a wide logo stored letterboxed in a square). Cached per image.
+function logoContentBox(img) {
+  if (logoBoxCache.has(img)) return logoBoxCache.get(img);
+  let box = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight };
+  try {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {
+      if (d[(yy * c.width + xx) * 4 + 3] > 10) {
+        if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
+        if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+      }
+    }
+    if (x1 >= x0 && y1 >= y0) box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  } catch (e) { /* fall back to the full image */ }
+  logoBoxCache.set(img, box);
+  return box;
+}
+
 function makeQrCanvas(text, size, logoImg) {
   if (logoImg === undefined) logoImg = currentLogoImg();
   const qr = qrcode(0, logoImg ? "H" : "M");
@@ -848,23 +876,25 @@ function makeQrCanvas(text, size, logoImg) {
   }
   if (logoImg && logoImg.naturalWidth) {
     const qrW = n * cell;
-    const box = Math.round(qrW * 0.22);
-    const bx = Math.round(margin + (qrW - box) / 2), by = bx;
-    const rad = Math.round(box * 0.16);
+    const cb = logoContentBox(logoImg);
+    const aspect = cb.w / cb.h;
+    const maxBox = Math.round(qrW * 0.28);
+    let boxW = maxBox, boxH = Math.round(boxW / aspect);
+    if (boxH > maxBox) { boxH = maxBox; boxW = Math.round(boxH * aspect); }
+    const bx = Math.round(margin + (qrW - boxW) / 2), by = Math.round(margin + (qrW - boxH) / 2);
+    const rad = Math.round(Math.min(boxW, boxH) * 0.16);
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.moveTo(bx + rad, by);
-    ctx.arcTo(bx + box, by, bx + box, by + box, rad);
-    ctx.arcTo(bx + box, by + box, bx, by + box, rad);
-    ctx.arcTo(bx, by + box, bx, by, rad);
-    ctx.arcTo(bx, by, bx + box, by, rad);
+    ctx.arcTo(bx + boxW, by, bx + boxW, by + boxH, rad);
+    ctx.arcTo(bx + boxW, by + boxH, bx, by + boxH, rad);
+    ctx.arcTo(bx, by + boxH, bx, by, rad);
+    ctx.arcTo(bx, by, bx + boxW, by, rad);
     ctx.closePath();
     ctx.fill();
-    const pad = Math.round(box * 0.08);
-    const inner = box - pad * 2;
-    const sc = Math.min(inner / logoImg.naturalWidth, inner / logoImg.naturalHeight);
-    const w = logoImg.naturalWidth * sc, h = logoImg.naturalHeight * sc;
-    ctx.drawImage(logoImg, bx + (box - w) / 2, by + (box - h) / 2, w, h);
+    const pad = Math.round(Math.min(boxW, boxH) * 0.08);
+    const iw = boxW - pad * 2, ih = boxH - pad * 2;
+    ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, bx + pad, by + pad, iw, ih);
   }
   return c;
 }
@@ -1020,11 +1050,11 @@ async function fileToLogoDataUrl(file) {
   try {
     const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
     const S = 256;
-    const c = document.createElement("canvas");
-    c.width = c.height = S;
-    const sc = Math.min(S / im.naturalWidth, S / im.naturalHeight);
+    const sc = Math.min(1, S / Math.max(im.naturalWidth, im.naturalHeight));
     const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
-    c.getContext("2d").drawImage(im, Math.round((S - w) / 2), Math.round((S - h) / 2), w, h);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(im, 0, 0, w, h);
     return c.toDataURL("image/png");
   } finally { URL.revokeObjectURL(url); }
 }

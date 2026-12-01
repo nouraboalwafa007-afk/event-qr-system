@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8">
+<title>share-test</title>
+<button id="wa" style="font-size:20px;padding:12px 24px">Send WhatsApp</button>
+<pre id="log"></pre>
+<script>
+function log(m){ document.getElementById('log').textContent += m + "\n"; }
+log("navigator.share: " + typeof navigator.share);
+log("navigator.canShare: " + typeof navigator.canShare);
+async function sendGuestWhatsApp(){
+  const text = "test message";
+  try {
+    const blob = new Blob([new Uint8Array([137,80,78,71,13,10,26,10])], {type:"image/png"});
+    const file = new File([blob], "qr-test.png", { type: "image/png" });
+    const cs = (navigator.canShare ? navigator.canShare({ files: [file] }) : "n/a");
+    log("canShare({files:[png]}): " + cs);
+    if (blob && navigator.canShare && cs) {
+      log("calling navigator.share() ...");
+      const r = await Promise.race([
+        navigator.share({ files: [file], text }).then(()=> "share-resolved", e => "share-rejected:" + e.name),
+        new Promise(res => setTimeout(()=>res("share-TIMEOUT-6s"), 6000))
+      ]);
+      log("share outcome: " + r);
+      window.__shareOutcome = r;
+      if (r === "share-resolved") return;
+      if (String(r).indexOf("AbortError") !== -1) return;
+      // fall through to wa.me (also on TIMEOUT, to test the fallback path)
+    }
+  } catch (e) {
+    log("threw: " + e.name);
+    if (e && e.name === "AbortError") return;
+  }
+  log("calling window.open(wa.me) ...");
+  const w = window.open("https://wa.me/201000000005?text=" + encodeURIComponent(text), "_blank");
+  log("window.open returned: " + (w ? "window-object" : "null (blocked)"));
+  window.__waOpened = !!w;
+}
+document.getElementById('wa').onclick = sendGuestWhatsApp;
+</script>

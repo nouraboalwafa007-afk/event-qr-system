@@ -827,11 +827,11 @@ function ensureLogo() { const ev = currentEvent(); return ev && ev.logo ? loadLo
 function currentLogoImg() { const ev = currentEvent(); return ev && ev.logo ? (logoCache.get(ev.logo) || null) : null; }
 
 // One function draws every QR (ticket, PNG download, print, WhatsApp image).
-// No logo: level M, exactly as before. With a logo: level H and the logo at
-// about 28% of the QR width. The modules in the logo's area are cleared
-// (white, aligned to the module grid, +1 module margin) so the logo sits
-// in empty space with no QR lines under or around it; level H (30%
-// recovery) covers the cleared modules, so it still scans.
+// No logo: level M, exactly as before. With a logo: level H, and the logo
+// is drawn as a large semi-transparent watermark background (45% opacity)
+// BEHIND the QR — the black modules are drawn on top of it. Wide logos
+// span the full QR width; square/tall logos are capped at 70% of the
+// width. 45% keeps the tinted white modules clearly light, so it scans.
 const logoBoxCache = new WeakMap();
 // Bounding box of the logo's opaque pixels (trims transparent padding,
 // e.g. a wide logo stored letterboxed in a square). Cached per image.
@@ -870,28 +870,26 @@ function makeQrCanvas(text, size, logoImg) {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "#000000";
-  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
-    if (qr.isDark(r, col)) ctx.fillRect(margin + col * cell, margin + r * cell, cell, cell);
-  }
+  // Watermark: the event logo as a large semi-transparent background
+  // (45% opacity), drawn BEFORE the modules so the black modules sit
+  // on top of it. Wide logos span the full QR width; square/tall
+  // logos are capped at 70% of the width.
   if (logoImg && logoImg.naturalWidth) {
     const qrW = n * cell;
     const cb = logoContentBox(logoImg);
     const aspect = cb.w / cb.h;
-    const maxBox = Math.round(qrW * 0.28);
-    let boxW = maxBox, boxH = Math.round(boxW / aspect);
-    if (boxH > maxBox) { boxH = maxBox; boxW = Math.round(boxH * aspect); }
-    const bx = Math.round(margin + (qrW - boxW) / 2), by = Math.round(margin + (qrW - boxH) / 2);
-    // Clear the modules under the logo (+1 module margin), aligned to the
-    // module grid so no half-modules are left at the edges.
-    const col0 = Math.max(0, Math.floor((bx - cell - margin) / cell));
-    const col1 = Math.min(n, Math.ceil((bx + boxW + cell - margin) / cell));
-    const row0 = Math.max(0, Math.floor((by - cell - margin) / cell));
-    const row1 = Math.min(n, Math.ceil((by + boxH + cell - margin) / cell));
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(margin + col0 * cell, margin + row0 * cell,
-                 (col1 - col0) * cell, (row1 - row0) * cell);
-    ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, bx, by, boxW, boxH);
+    let wmW = qrW, wmH = Math.round(wmW / aspect);
+    if (aspect <= 1) { wmW = Math.round(qrW * 0.70); wmH = Math.round(wmW / aspect); }
+    if (wmH > qrW) { wmH = qrW; wmW = Math.round(wmH * aspect); }
+    const wx = Math.round(margin + (qrW - wmW) / 2), wy = Math.round(margin + (qrW - wmH) / 2);
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, wx, wy, wmW, wmH);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+    if (qr.isDark(r, col)) ctx.fillRect(margin + col * cell, margin + r * cell, cell, cell);
   }
   return c;
 }

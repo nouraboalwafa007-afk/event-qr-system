@@ -1650,7 +1650,7 @@ $("btn-add-guest").onclick = async () => {
     alert(t("phoneDup") + (ex ? " (" + ex.name + ")" : ""));
     return;
   }
-  $("f-g-name").value = ""; $("f-g-comp").value = "0";
+  $("f-g-name").value = ""; $("f-g-phone").value = ""; $("f-g-comp").value = "0";
 };
 $("import-excel").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0];

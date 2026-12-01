@@ -164,6 +164,17 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
   #print-area .pt-type{color:#8C6A1F;font-size:.78rem;font-weight:700}
   #print-area .pt-code{font-family:monospace;letter-spacing:2px;color:#555;font-size:.8rem;margin-top:4px}
 }
+.auth-switch{background:none;border:0;color:var(--gold3);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:14px;padding:6px;text-decoration:underline}
+.banner{border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--text);border-radius:16px;padding:14px 16px;margin:0 0 18px;font-size:.92rem}
+.banner b{color:var(--warn)}
+.banner .row{margin-top:10px;gap:8px}
+.banner .note{margin-top:8px;font-size:.82rem;color:var(--muted)}
+.badge.shared{background:rgba(120,170,255,.16);color:#a9c6ff;margin-inline-start:8px;vertical-align:middle}
+.team-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.team-row .em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.logo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.logo-row img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;border:1px solid var(--line)}
+.logo-row .lbl{color:var(--muted);font-size:.82rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -183,6 +194,14 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
   </div>
 </header>
 <main id="main">
+  <div class="banner" id="verify-banner" role="status" hidden>
+    <div id="verify-text"></div>
+    <div class="row">
+      <button class="btn small" id="btn-verify-resend" data-i18n="verifyResend">Resend verification email</button>
+      <button class="btn small ghost" id="btn-verify-check" data-i18n="verifyCheck">I verified, refresh</button>
+    </div>
+    <div class="note" id="verify-note"></div>
+  </div>
   <!-- One-time setup view (no Firebase config yet) -->
   <section id="view-setup" hidden>
     <div class="card" style="max-width:520px;margin:30px auto 0">
@@ -202,12 +221,14 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
   <section id="view-auth" hidden>
     <div class="card auth-card" style="max-width:420px;margin:30px auto 0">
       <div class="auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#0b1531"/><circle cx="1.5" cy="24" r="4" fill="#070d1f"/><circle cx="46.5" cy="24" r="4" fill="#070d1f"/><rect x="10" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="13.5" y="13.5" width="4" height="4" fill="#c9a24a"/><rect x="27" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="30.5" y="13.5" width="4" height="4" fill="#c9a24a"/><rect x="10" y="27" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="13.5" y="30.5" width="4" height="4" fill="#c9a24a"/><path d="M27 31l3.5 3.5L38 27" fill="none" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <h1 data-i18n="signInTitle">Organizer sign in</h1>
-      <p class="sub" data-i18n="signInSub">Only organizer accounts can open the dashboard.</p>
+      <h1 id="auth-title" data-i18n="signInTitle">Organizer sign in</h1>
+      <p class="sub" id="auth-sub" data-i18n="signInSub">Only organizer accounts can open the dashboard.</p>
+      <div class="field" id="f-name-wrap" hidden><label data-i18n="yourName">Your name</label><input id="f-name" type="text" autocomplete="name"></div>
       <div class="field"><label data-i18n="email">Email</label><input id="f-email" type="email" autocomplete="username"></div>
       <div class="field"><label data-i18n="password">Password</label><input id="f-password" type="password" autocomplete="current-password"></div>
       <div id="auth-error" style="color:var(--danger);font-size:.88rem;min-height:1.2em;margin-bottom:8px"></div>
       <button class="btn primary block" id="btn-signin" data-i18n="signIn">Sign in</button>
+      <button class="auth-switch" id="btn-auth-switch" type="button" data-i18n="toSignUp">New here? Create an account</button>
     </div>
   </section>
 
@@ -249,6 +270,13 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
       <div class="event-main">
         <h1 id="ev-title"></h1>
         <p class="sub" id="ev-meta"></p>
+        <div class="logo-row" id="logo-row">
+          <img id="logo-preview" alt="" hidden>
+          <span class="lbl" data-i18n="logoLabel">Event logo (shown in the centre of every QR code)</span>
+          <button class="btn small" id="btn-logo-upload" data-i18n="logoUpload">Upload logo</button>
+          <button class="btn small danger" id="btn-logo-remove" hidden data-i18n="logoRemove">Remove logo</button>
+          <input type="file" id="logo-file" accept="image/*" hidden>
+        </div>
 
     <div id="panel-dashboard">
       <div class="grid stats" id="stats"></div>
@@ -261,6 +289,16 @@ h2{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercas
           <button class="btn small" id="btn-print-all" data-i18n="printAll">Print all tickets</button>
           <button class="btn small" id="btn-download-all" data-i18n="downloadAll">Download all QR</button>
         </div>
+      </div>
+      <div class="card section-gap" id="team-card" hidden>
+        <h2 data-i18n="teamTitle">Team</h2>
+        <p class="sub" data-i18n="teamHint">Add a member by email. They must sign up with that exact email and verify it to see this event.</p>
+        <div id="team-list"></div>
+        <div class="row" style="flex-wrap:nowrap;margin-top:12px">
+          <div class="field" style="flex:1;margin-bottom:0"><input id="f-team-email" type="email" autocomplete="off" autocapitalize="off" dir="ltr" data-i18n-ph="teamEmailPh" placeholder="member@example.com"></div>
+          <button class="btn primary" id="btn-team-add" data-i18n="teamAdd">Add</button>
+        </div>
+        <div id="team-error" style="color:var(--danger);font-size:.85rem;min-height:1.2em;margin-top:8px"></div>
       </div>
       <h2 class="section-gap" data-i18n="guestList">Guest list</h2>
       <div id="dash-list" class="list"></div>
@@ -378,7 +416,14 @@ const state = {
   scanner: null,
   lastScan: { code: null, at: 0 },
   ticketGuest: null,
-  sessionPhones: new Set()
+  sessionPhones: new Set(),
+  authMode: "signin",
+  signingUp: false,
+  justSignedUp: false,
+  ownEvents: [],
+  sharedEvents: [],
+  ownLoaded: false,
+  sharedLoaded: false
 };
 
 let FB = null; // firebase modules, loaded on demand
@@ -400,6 +445,10 @@ async function initFirebase() {
     db: fsMod.getFirestore(app),
     onAuthStateChanged: authMod.onAuthStateChanged,
     signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+    createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+    sendEmailVerification: authMod.sendEmailVerification,
+    arrayUnion: fsMod.arrayUnion,
+    arrayRemove: fsMod.arrayRemove,
     signOut: authMod.signOut,
     updateProfile: authMod.updateProfile,
     where: fsMod.where,
@@ -522,7 +571,40 @@ const I18N = {
     needed: "Fill in the event name.",
     guestNeeded: "Type a guest name.",
     statusIn: "In",
-    statusOut: "Out"
+    statusOut: "Out",
+    yourName: "Your name",
+    toSignUp: "New here? Create an account",
+    toSignIn: "Already have an account? Sign in",
+    signUpTitle: "Create an account",
+    signUpSub: "Sign up to work on events shared with you, or to create your own.",
+    signUp: "Sign up",
+    nameNeeded: "Type your name.",
+    pwShort: "Password must be at least 6 characters.",
+    emailInUse: "This email already has an account. Sign in instead.",
+    emailBad: "That email address is not valid.",
+    signUpFailed: "Could not create the account. Try again.",
+    verifyMsg: "Check your email {email} and click the verification link (also check spam) before shared events appear.",
+    verifyResend: "Resend verification email",
+    verifyCheck: "I verified, refresh",
+    verifySentOk: "Verification email sent. Check your inbox and spam.",
+    verifyFail: "Could not send the email now. Wait a minute and try again.",
+    verifyStill: "Not verified yet.",
+    shared: "Shared",
+    teamTitle: "Team",
+    teamHint: "Add a member by email. They must sign up with that exact email and verify it to see this event.",
+    teamEmailPh: "member@example.com",
+    teamAdd: "Add",
+    teamRemove: "Remove",
+    teamNoMembers: "No members yet.",
+    teamBad: "Type a valid email.",
+    teamDup: "This email is already a member.",
+    teamSelf: "That is your own email.",
+    logoLabel: "Event logo (shown in the centre of every QR code)",
+    logoUpload: "Upload logo",
+    logoChange: "Change logo",
+    logoRemove: "Remove logo",
+    logoBad: "Could not read that image.",
+    logoSaveFail: "Could not save the logo. Check your connection or access."
   }
 };
 
@@ -629,7 +711,40 @@ I18N.ar = {
   needed: "اكتب اسم الفعالية.",
   guestNeeded: "اكتب اسم الضيف.",
   statusIn: "دخل",
-  statusOut: "لم يدخل"
+  statusOut: "لم يدخل",
+  yourName: "اسمك",
+  toSignUp: "جديد هنا؟ أنشئ حساب",
+  toSignIn: "عندك حساب؟ سجّل الدخول",
+  signUpTitle: "إنشاء حساب",
+  signUpSub: "سجّل عشان تشتغل على الإيفنتات المتشاركة معاك أو تعمل إيفنتات خاصة بيك.",
+  signUp: "تسجيل",
+  nameNeeded: "اكتب اسمك.",
+  pwShort: "كلمة المرور لازم تكون 6 حروف على الأقل.",
+  emailInUse: "الإيميل ده عليه حساب بالفعل. سجّل الدخول.",
+  emailBad: "الإيميل ده مش صحيح.",
+  signUpFailed: "معرفناش ننشئ الحساب. جرّب تاني.",
+  verifyMsg: "افتح إيميلك {email} واضغط على لينك التحقق (وبص على السبام) قبل ما الإيفنتات المتشاركة تظهر.",
+  verifyResend: "إعادة إرسال إيميل التحقق",
+  verifyCheck: "اتحققت، حدّث",
+  verifySentOk: "اتبعت إيميل التحقق. بص على الوارد والسبام.",
+  verifyFail: "معرفناش نبعت الإيميل دلوقتي. استنى دقيقة وجرّب تاني.",
+  verifyStill: "لسه متحققش.",
+  shared: "مشترك",
+  teamTitle: "الفريق",
+  teamHint: "أضف عضو بإيميله. لازم يسجّل بنفس الإيميل ده بالظبط ويتحقق منه عشان يشوف الإيفنت.",
+  teamEmailPh: "member@example.com",
+  teamAdd: "إضافة",
+  teamRemove: "إزالة",
+  teamNoMembers: "مفيش أعضاء لسه.",
+  teamBad: "اكتب إيميل صحيح.",
+  teamDup: "الإيميل ده عضو بالفعل.",
+  teamSelf: "ده إيميلك انت.",
+  logoLabel: "لوجو الإيفنت (بيظهر في نص كل QR)",
+  logoUpload: "رفع لوجو",
+  logoChange: "تغيير اللوجو",
+  logoRemove: "إزالة اللوجو",
+  logoBad: "معرفناش نقرأ الصورة دي.",
+  logoSaveFail: "معرفناش نحفظ اللوجو. راجع الاتصال أو الصلاحية."
 };
 
 function t(key) {
@@ -643,6 +758,8 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.getElementById("btn-lang").textContent = state.lang === "ar" ? "EN" : "عربي";
   document.querySelector(".back-arrow").textContent = state.lang === "ar" ? "→" : "←";
+  if (typeof renderAuthMode === "function") renderAuthMode();
+  if (typeof updateVerifyBanner === "function") updateVerifyBanner();
 }
 
 function esc(s) {
@@ -694,8 +811,27 @@ function downloadBlob(blob, filename) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
-function makeQrCanvas(text, size) {
-  const qr = qrcode(0, "M");
+/* ---------- event logo (drawn in the centre of every QR) ---------- */
+const logoCache = new Map();
+function loadLogo(src) {
+  if (!src) return Promise.resolve(null);
+  if (logoCache.has(src)) return Promise.resolve(logoCache.get(src));
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => { logoCache.set(src, im); res(im); };
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+function ensureLogo() { const ev = currentEvent(); return ev && ev.logo ? loadLogo(ev.logo) : Promise.resolve(null); }
+function currentLogoImg() { const ev = currentEvent(); return ev && ev.logo ? (logoCache.get(ev.logo) || null) : null; }
+
+// One function draws every QR (ticket, PNG download, print, WhatsApp image).
+// No logo: level M, exactly as before. With a logo: level H and the logo at
+// about 22% of the QR width on a white rounded square in the centre.
+function makeQrCanvas(text, size, logoImg) {
+  if (logoImg === undefined) logoImg = currentLogoImg();
+  const qr = qrcode(0, logoImg ? "H" : "M");
   qr.addData(text);
   qr.make();
   const n = qr.getModuleCount();
@@ -710,6 +846,26 @@ function makeQrCanvas(text, size) {
   for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
     if (qr.isDark(r, col)) ctx.fillRect(margin + col * cell, margin + r * cell, cell, cell);
   }
+  if (logoImg && logoImg.naturalWidth) {
+    const qrW = n * cell;
+    const box = Math.round(qrW * 0.22);
+    const bx = Math.round(margin + (qrW - box) / 2), by = bx;
+    const rad = Math.round(box * 0.16);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(bx + rad, by);
+    ctx.arcTo(bx + box, by, bx + box, by + box, rad);
+    ctx.arcTo(bx + box, by + box, bx, by + box, rad);
+    ctx.arcTo(bx, by + box, bx, by, rad);
+    ctx.arcTo(bx, by, bx + box, by, rad);
+    ctx.closePath();
+    ctx.fill();
+    const pad = Math.round(box * 0.08);
+    const inner = box - pad * 2;
+    const sc = Math.min(inner / logoImg.naturalWidth, inner / logoImg.naturalHeight);
+    const w = logoImg.naturalWidth * sc, h = logoImg.naturalHeight * sc;
+    ctx.drawImage(logoImg, bx + (box - w) / 2, by + (box - h) / 2, w, h);
+  }
   return c;
 }
 
@@ -722,6 +878,8 @@ function showView(name) {
   show("view-event", name === "event");
 }
 
+function isOwner(ev) { return !!(ev && state.user && ev.ownerId === state.user.uid); }
+function myEmail() { return String((state.user && state.user.email) || "").trim().toLowerCase(); }
 function currentEvent() { return state.events.find(e => e.id === state.currentEventId) || null; }
 function guestCount(evId) { return state.events.find(e => e.id === evId)?._count; }
 
@@ -734,7 +892,7 @@ function renderEvents() {
   list.innerHTML = state.events.map(ev => `
     <div class="card event-card">
       <span class="perf" aria-hidden="true"></span>
-      <div class="ev-name">${esc(ev.name)}</div>
+      <div class="ev-name">${esc(ev.name)}${isOwner(ev) ? "" : ` <span class="badge shared">${esc(t("shared"))}</span>`}</div>
       <div class="meta">
         ${ev.date ? `<span>${esc(fmtDate(ev.date))}</span>` : ""}
         ${ev.venue ? `<span>${esc(ev.venue)}</span>` : ""}
@@ -747,7 +905,7 @@ function renderEvents() {
       <div class="actions">
         <button class="btn primary small" data-open="${ev.id}">${esc(t("open"))}</button>
         <button class="btn small" data-edit="${ev.id}">${esc(t("edit"))}</button>
-        <button class="btn danger small" data-del="${ev.id}">${esc(t("del"))}</button>
+        ${isOwner(ev) ? `<button class="btn danger small" data-del="${ev.id}">${esc(t("del"))}</button>` : ""}
       </div>
     </div>`).join("");
   list.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openEvent(b.dataset.open));
@@ -790,6 +948,7 @@ async function saveEvent() {
     await FB.updateDoc(FB.doc(FB.db, "events", editingEventId), data);
   } else {
     data.ownerId = state.user ? state.user.uid : "";
+    data.memberEmails = [];
     data.createdAt = FB.serverTimestamp();
     await FB.addDoc(FB.collection(FB.db, "events"), data);
   }
@@ -808,6 +967,7 @@ function askConfirm(msg) {
 }
 
 async function deleteEvent(id) {
+  if (!isOwner(state.events.find(e => e.id === id))) return;
   if (!(await askConfirm(t("confirmDeleteEvent")))) return;
   const gs = state.currentEventId === id ? state.guests : null;
   // delete guests first (best effort, batched)
@@ -841,8 +1001,77 @@ function renderEventDetail() {
   if (ev.venue) bits.push(ev.venue);
   $("ev-meta").textContent = bits.join(", ");
   $("side-ev-meta").textContent = bits.join(", ");
+  renderLogoRow(ev);
+  renderTeam(ev);
+  ensureLogo();
   renderDashboard();
   renderGuests();
+}
+
+function renderLogoRow(ev) {
+  const img = $("logo-preview");
+  if (ev.logo) { img.src = ev.logo; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+  $("btn-logo-remove").hidden = !ev.logo;
+  $("btn-logo-upload").textContent = t(ev.logo ? "logoChange" : "logoUpload");
+}
+
+async function fileToLogoDataUrl(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const S = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const sc = Math.min(S / im.naturalWidth, S / im.naturalHeight);
+    const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+    c.getContext("2d").drawImage(im, Math.round((S - w) / 2), Math.round((S - h) / 2), w, h);
+    return c.toDataURL("image/png");
+  } finally { URL.revokeObjectURL(url); }
+}
+async function setEventLogo(dataUrl) {
+  const evId = state.currentEventId;
+  if (!evId) return;
+  try {
+    await FB.updateDoc(FB.doc(FB.db, "events", evId), { logo: dataUrl });
+    const ev = state.events.find(e => e.id === evId);
+    if (ev) ev.logo = dataUrl;
+    await ensureLogo();
+    renderEventDetail();
+  } catch (e) { alert(t("logoSaveFail")); }
+}
+
+/* ---------- team (owner only) ---------- */
+function renderTeam(ev) {
+  const card = $("team-card");
+  card.hidden = !isOwner(ev);
+  if (!isOwner(ev)) return;
+  const list = Array.isArray(ev.memberEmails) ? ev.memberEmails : [];
+  $("team-list").innerHTML = list.length ? list.map(em => `
+    <div class="team-row"><span class="em">${esc(em)}</span>
+      <button class="btn danger small" data-rm-member="${esc(em)}">${esc(t("teamRemove"))}</button></div>`).join("")
+    : `<div class="sub" style="margin:0">${esc(t("teamNoMembers"))}</div>`;
+  $("team-list").querySelectorAll("[data-rm-member]").forEach(b => b.onclick = () => removeMember(b.dataset.rmMember));
+}
+async function addMember() {
+  const ev = currentEvent();
+  if (!ev || !isOwner(ev)) return;
+  const em = $("f-team-email").value.trim().toLowerCase();
+  const err = $("team-error");
+  err.textContent = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = t("teamBad"); return; }
+  if (em === myEmail()) { err.textContent = t("teamSelf"); return; }
+  if ((ev.memberEmails || []).includes(em)) { err.textContent = t("teamDup"); return; }
+  await FB.updateDoc(FB.doc(FB.db, "events", ev.id), { memberEmails: FB.arrayUnion(em) });
+  ev.memberEmails = [...(ev.memberEmails || []), em];
+  $("f-team-email").value = "";
+  renderTeam(ev);
+}
+async function removeMember(em) {
+  const ev = currentEvent();
+  if (!ev || !isOwner(ev)) return;
+  await FB.updateDoc(FB.doc(FB.db, "events", ev.id), { memberEmails: FB.arrayRemove(em) });
+  ev.memberEmails = (ev.memberEmails || []).filter(x => x !== em);
+  renderTeam(ev);
 }
 
 function renderDashboard() {
@@ -900,7 +1129,7 @@ function subscribeGuests(evId) {
     state.guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     state.guestCache[evId] = state.guests;
     if (state.currentEventId === evId) renderEventDetail();
-  });
+  }, () => {});
 }
 
 function partySize(g) { return 1 + (parseInt(g.companions, 10) || 0); }
@@ -971,14 +1200,15 @@ function renderGuests() {
 }
 
 /* ---------- ticket modal, print, download ---------- */
-function openTicket(gid) {
+async function openTicket(gid) {
   const g = state.guests.find(x => x.id === gid);
   if (!g) return;
+  await ensureLogo();
   state.ticketGuest = g;
   const ev = currentEvent() || {};
   $("ticket-content").innerHTML = `
     <div class="t-event">${esc(ev.name || "")}</div>
-    <div class="t-meta">${esc([ev.date ? fmtDate(ev.date) : "", ev.place || ""].filter(Boolean).join(", "))}</div>
+    <div class="t-meta">${esc([ev.date ? fmtDate(ev.date) : "", ev.venue || ev.place || ""].filter(Boolean).join(", "))}</div>
     <div class="t-qr" id="ticket-qr"></div>
     <div class="t-name" id="ticket-name">${esc(g.name)}</div>
     ${g.ticketType ? `<div class="t-type">${esc(g.ticketType)}</div>` : ""}
@@ -989,7 +1219,8 @@ function openTicket(gid) {
 }
 function closeTicket() { show("modal-back", false); state.ticketGuest = null; }
 
-function downloadGuestQr(g) {
+async function downloadGuestQr(g) {
+  await ensureLogo();
   const canvas = makeQrCanvas(qrPayload(g), 600);
   canvas.toBlob(blob => downloadBlob(blob, "qr-" + g.code + ".png"), "image/png");
 }
@@ -998,7 +1229,7 @@ function ticketPrintHtml(g, ev) {
   const canvas = makeQrCanvas(qrPayload(g), 340);
   return `<div class="pticket">
     <div class="pt-event">${esc(ev && ev.name || "")}</div>
-    <div class="pt-meta">${esc([ev && ev.date ? fmtDate(ev.date) : "", ev && ev.place || ""].filter(Boolean).join(", "))}</div>
+    <div class="pt-meta">${esc([ev && ev.date ? fmtDate(ev.date) : "", ev && (ev.venue || ev.place) || ""].filter(Boolean).join(", "))}</div>
     <img src="${canvas.toDataURL("image/png")}" alt="QR">
     <div class="pt-name">${esc(g.name)}</div>
     ${g.ticketType ? `<div class="pt-type">${esc(g.ticketType)}</div>` : ""}
@@ -1006,7 +1237,8 @@ function ticketPrintHtml(g, ev) {
     <div class="pt-code">${esc(g.code)}</div>
   </div>`;
 }
-function printTickets(guests) {
+async function printTickets(guests) {
+  await ensureLogo();
   const ev = currentEvent();
   $("print-area").innerHTML = guests.map(g => ticketPrintHtml(g, ev)).join("");
   window.print();
@@ -1074,7 +1306,7 @@ async function sendGuestWhatsApp(g) {
   const openWa = () => { const w = window.open(waUrl, "_blank"); if (!w) alert(t("waPopupBlocked")); };
   // Check file-share support synchronously, before any await: if this device
   // cannot share a PNG, go straight to wa.me inside the tap gesture, so the
-  // popup blocker cannot swallow the fallback (it did exactly that in v7.5).
+  // popup blocker cannot swallow the fallback.
   let canShareFiles = false;
   try {
     const probe = new File([new Blob(["x"], { type: "image/png" })], "probe.png", { type: "image/png" });
@@ -1082,6 +1314,7 @@ async function sendGuestWhatsApp(g) {
   } catch (e) { canShareFiles = false; }
   if (!canShareFiles) { openWa(); return; }
   try {
+    await ensureLogo();
     const canvas = makeQrCanvas(qrPayload(g), 600);
     const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
     if (!blob) { openWa(); return; }
@@ -1192,6 +1425,7 @@ async function importJson(file) {
       name: String(ev.name), date: String(ev.date || ""), venue: String(ev.venue || ev.place || ""),
       capacity: parseInt(ev.capacity, 10) || 0,
       ownerId: state.user ? state.user.uid : "",
+      memberEmails: [],
       createdAt: FB.serverTimestamp()
     });
     const guests = Array.isArray(ev.guests) ? ev.guests : [];
@@ -1215,27 +1449,61 @@ async function importJson(file) {
 }
 
 /* ---------- subscriptions + auth ---------- */
+function eventTime(e) { const d = tsToDate(e.createdAt); return d ? d.getTime() : 0; }
+function mergeEvents() {
+  const map = new Map();
+  for (const ev of state.sharedEvents) map.set(ev.id, ev);
+  for (const ev of state.ownEvents) map.set(ev.id, ev);
+  const prev = new Map(state.events.map(e => [e.id, e]));
+  state.events = [...map.values()].sort((a, b) => eventTime(b) - eventTime(a));
+  // per-event guest counts for the events list (restore from cache:
+  // the fresh event objects lose _total/_in on every refresh)
+  for (const ev of state.events) {
+    const gs = state.guestCache[ev.id];
+    if (gs) { ev._total = gs.reduce((a, g) => a + partySize(g), 0); ev._in = gs.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0); }
+    watchCounts(ev.id);
+  }
+  renderEvents();
+  updateVerifyBanner();
+  if (state.currentEventId) {
+    if (currentEvent()) renderEventDetail();
+    else if (state.ownLoaded && (state.sharedLoaded || !state.user.emailVerified)) {
+      // access to the open event was removed
+      state.currentEventId = null;
+      if (state.unsubGuests) state.unsubGuests();
+      showView("events");
+    }
+  }
+}
+
 function subscribeEvents() {
   if (state.unsubEvents) state.unsubEvents();
-  state.unsubEvents = FB.onSnapshot(FB.query(FB.collection(FB.db, "events"), FB.where("ownerId", "==", state.user.uid)), snap => {
-    state.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    state.events.sort((a, b) => {
-      const ta = tsToDate(a.createdAt), tb = tsToDate(b.createdAt);
-      return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
-    });
-    // per-event guest counts for the events list (restore from cache:
-    // the fresh event objects lose _total/_in on every refresh)
-    for (const ev of state.events) {
-      const gs = state.guestCache[ev.id];
-      if (gs) { ev._total = gs.reduce((a, g) => a + partySize(g), 0); ev._in = gs.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0); }
-      watchCounts(ev.id);
-    }
-    renderEvents();
-    if (state.currentEventId) renderEventDetail();
-  });
+  state.ownEvents = []; state.sharedEvents = [];
+  state.ownLoaded = false; state.sharedLoaded = false;
+  const uid = state.user.uid;
+  const col = FB.collection(FB.db, "events");
+  const un1 = FB.onSnapshot(FB.query(col, FB.where("ownerId", "==", uid)), snap => {
+    state.ownEvents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.ownLoaded = true;
+    mergeEvents();
+  }, () => { state.ownLoaded = true; mergeEvents(); });
+  let un2 = null;
+  // shared events only after the email is verified (the rules require it)
+  if (state.user.emailVerified && myEmail()) {
+    un2 = FB.onSnapshot(FB.query(col, FB.where("memberEmails", "array-contains", myEmail())), snap => {
+      state.sharedEvents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.sharedLoaded = true;
+      mergeEvents();
+    }, () => { state.sharedLoaded = true; });
+  }
+  state.unsubEvents = () => { un1(); if (un2) un2(); };
 }
 
 const countWatchers = {};
+function clearCountWatchers() {
+  for (const k of Object.keys(countWatchers)) { try { countWatchers[k](); } catch (e) {} delete countWatchers[k]; }
+  state.guestCache = {};
+}
 function watchCounts(evId) {
   if (countWatchers[evId]) return;
   countWatchers[evId] = FB.onSnapshot(FB.collection(FB.db, "events", evId, "guests"), snap => {
@@ -1247,7 +1515,48 @@ function watchCounts(evId) {
       ev._in = gs.filter(g => g.checkedInAt).reduce((a, g) => a + partySize(g), 0);
       renderEvents();
     }
-  });
+  }, () => { delete countWatchers[evId]; });
+}
+
+/* ---------- email verification (members) ---------- */
+let verifyTimer = null;
+function needsVerify() {
+  const u = state.user;
+  if (!u || u.emailVerified) return false;
+  // the owner (has events of their own) is never held back by verification
+  if (state.justSignedUp) return true;
+  return state.ownLoaded && state.ownEvents.length === 0;
+}
+function updateVerifyBanner() {
+  const on = needsVerify();
+  $("verify-banner").hidden = !on;
+  if (on) {
+    $("verify-text").textContent = t("verifyMsg").replace("{email}", (state.user && state.user.email) || "");
+    startVerifyPoll();
+  } else stopVerifyPoll();
+}
+function startVerifyPoll() { if (!verifyTimer) verifyTimer = setInterval(checkVerified, 5000); }
+function stopVerifyPoll() { if (verifyTimer) { clearInterval(verifyTimer); verifyTimer = null; } }
+async function checkVerified(manual) {
+  const u = state.user;
+  if (!u || u.emailVerified) return;
+  if (!manual && !needsVerify()) return;
+  try { await u.reload(); } catch (e) { return; }
+  if (state.user === u && u.emailVerified) {
+    try { await u.getIdToken(true); } catch (e) {}
+    state.justSignedUp = false;
+    $("verify-note").textContent = "";
+    subscribeEvents();
+    updateVerifyBanner();
+  } else if (manual) {
+    $("verify-note").textContent = t("verifyStill");
+  }
+}
+async function resendVerification() {
+  const u = state.user;
+  if (!u) return;
+  try { await FB.sendEmailVerification(u); $("verify-note").textContent = t("verifySentOk"); }
+  catch (e) { $("verify-note").textContent = t("verifyFail"); }
 }
 
 function wireAuth() {
@@ -1256,7 +1565,7 @@ function wireAuth() {
     const who = $("whoami");
     who.hidden = !user;
     if (user) who.textContent = user.displayName || user.email;
-    if (user && !user.displayName) {
+    if (user && !user.displayName && !state.signingUp) {
       FB.updateProfile(user, { displayName: "Nour" }).then(() => {
         if (state.user) who.textContent = state.user.displayName || state.user.email;
       }).catch(() => {});
@@ -1267,10 +1576,15 @@ function wireAuth() {
     if (user) {
       subscribeEvents();
       showView(state.currentEventId ? "event" : "events");
+      updateVerifyBanner();
     } else {
       if (state.unsubEvents) state.unsubEvents();
       if (state.unsubGuests) state.unsubGuests();
-      state.events = []; state.guests = []; state.currentEventId = null;
+      clearCountWatchers();
+      stopVerifyPoll();
+      $("verify-banner").hidden = true;
+      state.justSignedUp = false;
+      state.events = []; state.ownEvents = []; state.sharedEvents = []; state.guests = []; state.currentEventId = null;
       showView("auth");
     }
   });
@@ -1394,14 +1708,66 @@ $("import-file").addEventListener("change", e => {
   if (f) importJson(f).catch(err => alert(err.message));
   e.target.value = "";
 });
+function renderAuthMode() {
+  const up = state.authMode === "signup";
+  $("f-name-wrap").hidden = !up;
+  $("auth-title").textContent = t(up ? "signUpTitle" : "signInTitle");
+  $("auth-sub").textContent = t(up ? "signUpSub" : "signInSub");
+  $("btn-signin").textContent = t(up ? "signUp" : "signIn");
+  $("btn-auth-switch").textContent = t(up ? "toSignIn" : "toSignUp");
+  $("f-password").autocomplete = up ? "new-password" : "current-password";
+}
+$("btn-auth-switch").onclick = () => { state.authMode = state.authMode === "signup" ? "signin" : "signup"; $("auth-error").textContent = ""; renderAuthMode(); };
+async function doSignUp() {
+  const name = $("f-name").value.trim();
+  const email = $("f-email").value.trim().toLowerCase();
+  const pw = $("f-password").value;
+  const err = $("auth-error");
+  if (!name) { err.textContent = t("nameNeeded"); return; }
+  if (!email) { err.textContent = t("emailBad"); return; }
+  if (pw.length < 6) { err.textContent = t("pwShort"); return; }
+  state.signingUp = true;
+  try {
+    const cred = await FB.createUserWithEmailAndPassword(FB.auth, email, pw);
+    try { await FB.updateProfile(cred.user, { displayName: name }); } catch (e) {}
+    $("whoami").textContent = name;
+    state.justSignedUp = true;
+    let sent = true;
+    try { await FB.sendEmailVerification(cred.user); } catch (e) { sent = false; }
+    updateVerifyBanner();
+    $("verify-note").textContent = t(sent ? "verifySentOk" : "verifyFail");
+  } catch (e) {
+    const code = e && e.code || "";
+    err.textContent = code === "auth/email-already-in-use" ? t("emailInUse")
+      : code === "auth/weak-password" ? t("pwShort")
+      : code === "auth/invalid-email" ? t("emailBad") : t("signUpFailed");
+  } finally { state.signingUp = false; }
+}
 $("btn-signin").onclick = async () => {
   $("auth-error").textContent = "";
+  if (state.authMode === "signup") { await doSignUp(); return; }
   try {
     await FB.signInWithEmailAndPassword(FB.auth, $("f-email").value.trim(), $("f-password").value);
   } catch (e) {
     $("auth-error").textContent = t("signInFailed");
   }
 };
+$("btn-verify-resend").onclick = resendVerification;
+$("btn-verify-check").onclick = () => checkVerified(true);
+window.addEventListener("focus", () => checkVerified());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVerified(); });
+$("btn-logo-upload").onclick = () => $("logo-file").click();
+$("logo-file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  let url;
+  try { url = await fileToLogoDataUrl(f); } catch (err) { alert(t("logoBad")); return; }
+  await setEventLogo(url);
+});
+$("btn-logo-remove").onclick = () => setEventLogo("");
+$("btn-team-add").onclick = () => addMember().catch(e => { $("team-error").textContent = e.message; });
+$("f-team-email").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("btn-team-add").click(); } });
 $("f-password").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-signin").click(); });
 $("btn-signout").onclick = () => FB.signOut(FB.auth);
 

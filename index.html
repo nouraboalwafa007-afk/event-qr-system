@@ -20,7 +20,7 @@
   --font-display:"Blacksword",var(--font-stack);
   --font-size-xs:11px; --font-size-sm:12px; --font-size-md:12.5px; --font-size-lg:13px; --font-size-xl:14px; --font-size-2xl:15px; --font-size-3xl:16px; --font-size-4xl:17px;
   --font-size-title:20px; --font-size-display:32px; /* extension for headings */
-  --font-size-base:16px; --font-weight-base:400; --font-weight-strong:700; --line-height-base:26.4px; --line-height-tight:1.25;
+  --font-size-base:16px; --font-weight-base:400; --font-weight-strong:700; --line-height-base:26.4px; --line-height-tight:1.25; --content-max:1200px;
   /* colour */
   --color-text-primary:#e4e3de; --color-text-secondary:#9aa1b7; --color-text-tertiary:#f6f0e2;
   --color-border-muted:#e8cc85; --color-border-subtle:rgba(232,204,133,.32);
@@ -57,14 +57,14 @@ h1,h2,p{margin:0}
 .skip{position:absolute;inset-inline-start:var(--space-4);top:-64px;background:var(--color-border-muted);color:var(--color-on-accent);padding:var(--space-4) var(--space-9);border-radius:var(--radius-pill);z-index:99;transition:top var(--motion-instant) var(--ease);font-weight:var(--font-weight-strong);text-decoration:none}
 .skip:focus{top:var(--space-4)}
 /* layout */
-.topbar{position:sticky;top:0;z-index:20;background:rgba(4,8,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--color-border-subtle);padding:var(--space-5) var(--space-9);display:flex;align-items:center;gap:var(--space-5);flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(4,8,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--color-border-subtle);padding:var(--space-5) max(var(--space-9),calc((100% - var(--content-max))/2 + var(--space-9)));display:flex;align-items:center;gap:var(--space-5);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:var(--space-5);flex:1;min-width:0}
 .brand .mark{width:36px;height:36px;flex:0 0 auto;border-radius:var(--radius-xs);overflow:hidden}
 .brand .mark svg{width:36px;height:36px;display:block}
-.brand-name{font-family:var(--font-display);font-size:24px;line-height:1;background:var(--gradient-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
-.top-actions{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap}
+.brand-name{font-family:var(--font-display);font-size:24px;line-height:1.25;padding-inline:12px;margin-inline:-12px;white-space:nowrap;flex-shrink:0;background:var(--gradient-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-actions{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap;margin-inline-start:auto}
 .whoami{font-size:var(--font-size-lg);color:var(--color-text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{max-width:800px;margin:0 auto;padding:var(--space-11) var(--space-9) 96px}
+main.wrap{max-width:var(--content-max);margin:0 auto;padding:var(--space-11) var(--space-9) 96px}
 #view-events,#view-auth,#view-setup{display:flex;flex-direction:column;gap:var(--space-11)}
 #view-events[hidden],#view-auth[hidden],#view-setup[hidden]{display:none!important}
 .page-head{display:flex;flex-direction:column;gap:var(--space-3)}
@@ -85,7 +85,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
 .auth-mark{width:56px;height:56px;margin-inline:auto}
 .auth-mark svg{width:56px;height:56px;display:block}
 .form-error{color:var(--color-danger);font-size:var(--font-size-xl);min-height:var(--line-height-base);text-align:start}
-.steps{color:var(--color-text-secondary);font-size:var(--font-size-xl);padding-inline-start:var(--space-10);line-height:1.9;margin:0}
+.steps{color:var(--color-text-secondary);font-size:var(--font-size-xl);padding-inline-start:0;line-height:1.9;margin:0}
 /* buttons: default, hover, focus-visible, active, disabled, loading, error */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4);min-height:var(--target);padding:var(--space-5) var(--space-10);border:1px solid var(--color-border-muted);background:transparent;color:var(--color-border-muted);border-radius:var(--radius-pill);font:var(--font-weight-strong) var(--font-size-xl)/1.2 var(--font-stack);letter-spacing:.04em;cursor:pointer;text-decoration:none;position:relative;transition:transform var(--motion-instant) var(--ease),background-color var(--motion-instant) var(--ease),box-shadow var(--motion-fast) var(--ease),border-color var(--motion-instant) var(--ease),color var(--motion-instant) var(--ease)}
 .btn:hover{background:rgba(232,204,133,.14);color:var(--color-text-tertiary);transform:translateY(-1px)}
@@ -140,7 +140,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
 .stat .num{font-size:var(--font-size-display);font-weight:var(--font-weight-strong);line-height:1.1;color:var(--color-border-muted)}
 .stat .lbl{font-size:var(--font-size-lg);color:var(--color-text-secondary);margin-top:var(--space-2)}
 .stat.ok .num{color:var(--color-ok)} .stat.warn .num{color:var(--color-warn)}
-@media (max-width:560px){.grid.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-inline-start:0}.stat:nth-child(n+3){border-top:1px solid var(--color-border-subtle)}}
+@media (max-width:560px){.grid.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-inline-start:0}.stat:nth-child(n+3){border-top:1px solid var(--color-border-subtle)}.brand-name{font-size:18px;padding-inline:12px;margin-inline:-12px}.topbar{gap:var(--space-4)}}
 .progress{height:var(--space-4);background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);overflow:hidden}
 .progress>div{height:100%;background:var(--gradient-gold);border-radius:var(--radius-pill);transition:width var(--motion-normal) var(--ease)}
 /* tabs / sidebar */
@@ -273,7 +273,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
     <button class="btn small" id="btn-lang" aria-label="Switch language">عربي</button>
   </div>
 </header>
-<main id="main">
+<main id="main" class="wrap">
   <div class="banner" id="verify-banner" role="status" hidden>
     <div id="verify-text"></div>
     <div class="row">
@@ -285,6 +285,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
   <!-- One-time setup view (no Firebase config yet) -->
   <section id="view-setup" hidden>
     <div class="card narrow narrow-520">
+      <div class="auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#0b1531"/><circle cx="1.5" cy="24" r="4" fill="#070d1f"/><circle cx="46.5" cy="24" r="4" fill="#070d1f"/><rect x="10" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="13.5" y="13.5" width="4" height="4" fill="#c9a24a"/><rect x="27" y="10" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="30.5" y="13.5" width="4" height="4" fill="#c9a24a"/><rect x="10" y="27" width="11" height="11" rx="1.5" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="13.5" y="30.5" width="4" height="4" fill="#c9a24a"/><path d="M27 31l3.5 3.5L38 27" fill="none" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 data-i18n="setupTitle">One-time setup</h1>
       <p class="sub" data-i18n="setupSub">This app keeps events and check-ins in Firebase so the door phone and the dashboard always see the same live data. Connect your free Firebase project once:</p>
       <ol class="steps">
@@ -294,6 +295,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
         <li data-i18n="setupS4">Add a web app, copy its firebaseConfig, and paste it at the top of this file</li>
         <li data-i18n="setupS5">Reload this page and sign in</li>
       </ol>
+      <button class="btn primary" id="btn-setup-reload" data-i18n="setupReload">Reload page</button>
     </div>
   </section>
 
@@ -668,13 +670,13 @@ const I18N = {
     signInTitle: "Organizer sign in",
     signInSub: "Only organizer accounts can open the dashboard.",
     signInFailed: "Sign-in failed. Check the email and password.",
-    setupTitle: "One-time setup",
+    setupTitle: "Set up QR Event Manager",
     setupSub: "This app keeps events and check-ins in Firebase so the door phone and the dashboard always see the same live data. Connect your free Firebase project once:",
     setupS1: "Create a project at console.firebase.google.com",
     setupS2: "Enable Authentication, Email/Password sign-in, then add an organizer account",
     setupS3: "Create a Firestore database and paste the rules from firestore.rules",
     setupS4: "Add a web app, copy its firebaseConfig, and paste it at the top of this file",
-    setupS5: "Reload this page and sign in",
+    setupS5: "Reload this page and sign in", setupReload: "Reload page",
     restoredOk: "Backup restored.",
     restoredBad: "That file is not a valid backup.",
     needed: "Fill in the event name.",
@@ -821,13 +823,13 @@ I18N.ar = {
   signInTitle: "دخول المنظمين",
   signInSub: "حسابات المنظمين فقط تقدر تفتح لوحة المتابعة.",
   signInFailed: "فشل تسجيل الدخول. راجع البريد وكلمة المرور.",
-  setupTitle: "إعداد لمرة واحدة",
+  setupTitle: "إعداد QR Event Manager",
   setupSub: "التطبيق بيحفظ الفعاليات وتسجيل الدخول في Firebase عشان موبايل الباب ولوحة المتابعة يشوفوا نفس البيانات لحظيًا. اربط مشروع Firebase المجاني مرة واحدة:",
   setupS1: "أنشئ مشروعًا على console.firebase.google.com",
   setupS2: "فعّل Authentication بطريقة البريد وكلمة المرور، ثم أضف حساب منظم",
   setupS3: "أنشئ قاعدة Firestore والصق القواعد من ملف firestore.rules",
   setupS4: "أضف تطبيق ويب، انسخ firebaseConfig، والصقه في أول هذا الملف",
-  setupS5: "أعد تحميل الصفحة وسجل الدخول",
+  setupS5: "أعد تحميل الصفحة وسجل الدخول", setupReload: "إعادة تحميل الصفحة",
   restoredOk: "تمت استعادة النسخة الاحتياطية.",
   restoredBad: "الملف ده مش نسخة احتياطية صحيحة.",
   needed: "اكتب اسم الفعالية.",
@@ -1884,6 +1886,7 @@ async function boot() {
 }
 
 /* ---------- wire UI ---------- */
+$("btn-setup-reload").onclick = () => location.reload();
 $("btn-lang").onclick = () => { state.lang = state.lang === "ar" ? "en" : "ar"; applyI18n(); renderEvents(); if (state.currentEventId) renderEventDetail(); };
 $("btn-save-event").onclick = () => saveEvent().catch(e => alert(e.message));
 $("btn-cancel-event").onclick = resetEventForm;

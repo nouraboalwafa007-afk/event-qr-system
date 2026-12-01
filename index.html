@@ -828,10 +828,10 @@ function currentLogoImg() { const ev = currentEvent(); return ev && ev.logo ? (l
 
 // One function draws every QR (ticket, PNG download, print, WhatsApp image).
 // No logo: level M, exactly as before. With a logo: level H, and the logo
-// is drawn as a large semi-transparent watermark background (45% opacity)
+// is drawn as a large semi-transparent watermark background (60% opacity)
 // BEHIND the QR — the black modules are drawn on top of it. Wide logos
 // span the full QR width; square/tall logos are capped at 70% of the
-// width. 45% keeps the tinted white modules clearly light, so it scans.
+// width. 60% keeps the tinted white modules clearly light for gold logos, so it scans.
 const logoBoxCache = new WeakMap();
 // Bounding box of the logo's opaque pixels (trims transparent padding,
 // e.g. a wide logo stored letterboxed in a square). Cached per image.
@@ -871,7 +871,7 @@ function makeQrCanvas(text, size, logoImg) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, c.width, c.height);
   // Watermark: the event logo as a large semi-transparent background
-  // (45% opacity), drawn BEFORE the modules so the black modules sit
+  // (60% opacity), drawn BEFORE the modules so the black modules sit
   // on top of it. Wide logos span the full QR width; square/tall
   // logos are capped at 70% of the width.
   if (logoImg && logoImg.naturalWidth) {
@@ -883,7 +883,7 @@ function makeQrCanvas(text, size, logoImg) {
     if (wmH > qrW) { wmH = qrW; wmW = Math.round(wmH * aspect); }
     const wx = Math.round(margin + (qrW - wmW) / 2), wy = Math.round(margin + (qrW - wmH) / 2);
     ctx.save();
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.60;
     ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, wx, wy, wmW, wmH);
     ctx.restore();
   }

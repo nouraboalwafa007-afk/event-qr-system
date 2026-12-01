@@ -492,6 +492,7 @@ const I18N = {
     waSaved: "Saved",
     waNoPhone: "No phone number for this guest.",
     waBadPhone: "This number needs a country code — enter it like +44 7700 900123.",
+    waPopupBlocked: "WhatsApp could not be opened — please allow pop-ups for this site and try again.",
     phoneDup: "This phone number is already used by another guest in this event.",
     skippedDup: "skipped (phone already used)",
     phoneRequired: "Phone number is required — WhatsApp sends to this number.",
@@ -598,6 +599,7 @@ I18N.ar = {
   waSaved: "تم الحفظ",
   waNoPhone: "مفيش رقم موبايل للضيف ده.",
   waBadPhone: "الرقم ده محتاج كود الدولة — اكتبه زي +44 7700 900123.",
+    waPopupBlocked: "تعذّر فتح واتساب — اسمح بالنوافذ المنبثقة للموقع ده وحاول تاني.",
   phoneDup: "رقم الموبايل ده مستخدم لضيف تاني في نفس الإيفنت.",
   skippedDup: "اتخطّوا (الموبايل مستخدم قبل كده)",
   phoneRequired: "رقم الموبايل مطلوب — الواتساب بيتبعت على الرقم ده.",
@@ -1068,18 +1070,30 @@ async function sendGuestWhatsApp(g) {
   if (phone === null) { alert(t("waBadPhone")); return; }
   if (!phone) { alert(t("waNoPhone")); return; }
   const text = buildWaMessage(g);
+  const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+  const openWa = () => { const w = window.open(waUrl, "_blank"); if (!w) alert(t("waPopupBlocked")); };
+  // Check file-share support synchronously, before any await: if this device
+  // cannot share a PNG, go straight to wa.me inside the tap gesture, so the
+  // popup blocker cannot swallow the fallback (it did exactly that in v7.5).
+  let canShareFiles = false;
+  try {
+    const probe = new File([new Blob(["x"], { type: "image/png" })], "probe.png", { type: "image/png" });
+    canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [probe] }));
+  } catch (e) { canShareFiles = false; }
+  if (!canShareFiles) { openWa(); return; }
   try {
     const canvas = makeQrCanvas(qrPayload(g), 600);
     const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    if (!blob) { openWa(); return; }
     const file = new File([blob], "qr-" + g.code + ".png", { type: "image/png" });
-    if (blob && navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], text });
       return;
     }
   } catch (e) {
     if (e && e.name === "AbortError") return;
   }
-  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(text), "_blank");
+  openWa();
 }
 async function handleCode(raw) {
   const text = String(raw || "").trim();

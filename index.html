@@ -542,6 +542,8 @@ const I18N = {
     waNoPhone: "No phone number for this guest.",
     waBadPhone: "This number needs a country code — enter it like +44 7700 900123.",
     waPopupBlocked: "WhatsApp could not be opened — please allow pop-ups for this site and try again.",
+    waSharedPaste: "QR image shared. The invitation message was copied — paste it in WhatsApp right after the image.",
+    waSharedNoCopy: "QR image shared, but the message could not be copied automatically. Copy it from the ticket screen and paste it in WhatsApp.",
     phoneDup: "This phone number is already used by another guest in this event.",
     skippedDup: "skipped (phone already used)",
     phoneRequired: "Phone number is required — WhatsApp sends to this number.",
@@ -682,6 +684,8 @@ I18N.ar = {
   waNoPhone: "مفيش رقم موبايل للضيف ده.",
   waBadPhone: "الرقم ده محتاج كود الدولة — اكتبه زي +44 7700 900123.",
     waPopupBlocked: "تعذّر فتح واتساب — اسمح بالنوافذ المنبثقة للموقع ده وحاول تاني.",
+    waSharedPaste: "الصورة اتبعتت، والرسالة اتنسخت — الصقها في الواتساب بعد الصورة على طول.",
+    waSharedNoCopy: "الصورة اتبعتت، بس الرسالة متنسختش تلقائي — انسخها من شاشة التذكرة والصقها في الواتساب.",
   phoneDup: "رقم الموبايل ده مستخدم لضيف تاني في نفس الإيفنت.",
   skippedDup: "اتخطّوا (الموبايل مستخدم قبل كده)",
   phoneRequired: "رقم الموبايل مطلوب — الواتساب بيتبعت على الرقم ده.",
@@ -1322,11 +1326,26 @@ function buildWaMessage(g) {
   lines.push(t("msgWarning"));
   return lines.join("\n");
 }
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = s; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
 async function sendGuestWhatsApp(g) {
   const phone = normPhone(g.phone);
   if (phone === null) { alert(t("waBadPhone")); return; }
   if (!phone) { alert(t("waNoPhone")); return; }
   const text = buildWaMessage(g);
+  // WhatsApp drops the text when an image is shared from the web, so
+  // copy the message now, inside the tap gesture; after the image is
+  // shared we tell the user to paste it right after the image.
+  const copyP = copyText(text);
   const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
   const openWa = () => { const w = window.open(waUrl, "_blank"); if (!w) alert(t("waPopupBlocked")); };
   // Check file-share support synchronously, before any await: if this device
@@ -1346,6 +1365,7 @@ async function sendGuestWhatsApp(g) {
     const file = new File([blob], "qr-" + g.code + ".png", { type: "image/png" });
     if (navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], text });
+      alert(t((await copyP) ? "waSharedPaste" : "waSharedNoCopy"));
       return;
     }
   } catch (e) {

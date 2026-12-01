@@ -828,10 +828,9 @@ function currentLogoImg() { const ev = currentEvent(); return ev && ev.logo ? (l
 
 // One function draws every QR (ticket, PNG download, print, WhatsApp image).
 // No logo: level M, exactly as before. With a logo: level H and the logo at
-// about 28% of the QR width, on a white rounded box shaped to the logo
-// (wide logos get a wide flat box, not a square with a thin strip).
-// The white box stays on purpose: a transparent logo drawn straight onto
-// the QR modules would break scanning.
+// about 28% of the QR width, drawn straight onto the modules with no
+// background box (Instagram-style). The logo's own opaque pixels cover the
+// centre modules; level H (30% recovery) covers them, so it still scans.
 const logoBoxCache = new WeakMap();
 // Bounding box of the logo's opaque pixels (trims transparent padding,
 // e.g. a wide logo stored letterboxed in a square). Cached per image.
@@ -882,19 +881,7 @@ function makeQrCanvas(text, size, logoImg) {
     let boxW = maxBox, boxH = Math.round(boxW / aspect);
     if (boxH > maxBox) { boxH = maxBox; boxW = Math.round(boxH * aspect); }
     const bx = Math.round(margin + (qrW - boxW) / 2), by = Math.round(margin + (qrW - boxH) / 2);
-    const rad = Math.round(Math.min(boxW, boxH) * 0.16);
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(bx + rad, by);
-    ctx.arcTo(bx + boxW, by, bx + boxW, by + boxH, rad);
-    ctx.arcTo(bx + boxW, by + boxH, bx, by + boxH, rad);
-    ctx.arcTo(bx, by + boxH, bx, by, rad);
-    ctx.arcTo(bx, by, bx + boxW, by, rad);
-    ctx.closePath();
-    ctx.fill();
-    const pad = Math.round(Math.min(boxW, boxH) * 0.08);
-    const iw = boxW - pad * 2, ih = boxH - pad * 2;
-    ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, bx + pad, by + pad, iw, ih);
+    ctx.drawImage(logoImg, cb.x, cb.y, cb.w, cb.h, bx, by, boxW, boxH);
   }
   return c;
 }

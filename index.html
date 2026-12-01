@@ -1068,6 +1068,17 @@ async function sendGuestWhatsApp(g) {
   if (phone === null) { alert(t("waBadPhone")); return; }
   if (!phone) { alert(t("waNoPhone")); return; }
   const text = buildWaMessage(g);
+  try {
+    const canvas = makeQrCanvas(qrPayload(g), 600);
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    const file = new File([blob], "qr-" + g.code + ".png", { type: "image/png" });
+    if (blob && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(text), "_blank");
 }
 async function handleCode(raw) {

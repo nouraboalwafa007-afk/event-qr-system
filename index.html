@@ -156,11 +156,11 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
 .side-ev-meta{color:var(--color-text-secondary);font-size:var(--font-size-lg)}
 .sidebar .tabs{flex-direction:column}
 .sidebar .tabs button{justify-content:flex-start;width:100%}
-.event-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-11)}
+.event-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-11)}@media (min-width:861px){.event-main .page-head{display:none}}
 #panel-dashboard,#panel-guests,#panel-scan{display:flex;flex-direction:column;gap:var(--space-11)}
 #panel-dashboard[hidden],#panel-guests[hidden],#panel-scan[hidden]{display:none!important}
 /* event cards */
-.event-card{position:relative;padding-inline-start:var(--space-13);gap:var(--space-6)}
+.event-card{position:relative;padding-inline-start:var(--space-13);gap:var(--space-9);flex-direction:row;align-items:center}.ev-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-4)}.event-card .actions{flex:0 0 auto;display:flex;gap:var(--space-4)}
 .event-card .perf{position:absolute;inset-inline-start:var(--space-10);top:var(--space-10);bottom:var(--space-10);border-inline-start:1px dashed var(--color-border-subtle)}
 .event-card .perf::before,.event-card .perf::after{content:"";position:absolute;inset-inline-start:-7px;width:13px;height:13px;border-radius:50%;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle)}
 .event-card .perf::before{top:-10px}.event-card .perf::after{bottom:-10px}
@@ -238,7 +238,7 @@ html[dir=rtl] h2,html[dir=rtl] .tabs button,html[dir=rtl] .btn{letter-spacing:0;
 @media (max-width:560px){
   main{padding-inline:var(--space-9)}
   .card{padding:var(--space-10)}
-  .event-card{padding-inline-start:var(--space-12)}
+  .event-card{padding-inline-start:var(--space-12);flex-direction:column;align-items:stretch}
   .event-card .perf{inset-inline-start:var(--space-8)}
   .brand{flex:1 1 100%}
   .top-actions{width:100%}
@@ -1052,6 +1052,7 @@ function renderEvents() {
   list.innerHTML = state.events.map(ev => `
     <div class="card event-card">
       <span class="perf" aria-hidden="true"></span>
+      <div class="ev-info">
       <div class="ev-name">${esc(ev.name)}${isOwner(ev) ? "" : ` <span class="badge shared">${esc(t("shared"))}</span>`}</div>
       <div class="meta">
         ${ev.date ? `<span>${esc(fmtDate(ev.date))}</span>` : ""}
@@ -1061,6 +1062,7 @@ function renderEvents() {
       <div class="counts">
         <span>${esc(t("statTotal"))}: <b>${ev._total || 0}</b></span>
         <span>${esc(t("statIn"))}: <b>${ev._in || 0}</b></span>
+      </div>
       </div>
       <div class="actions">
         <button class="btn primary small" data-open="${ev.id}">${esc(t("open"))}</button>

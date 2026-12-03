@@ -1847,18 +1847,18 @@ async function checkVerified(manual) {
   if (state.user === u && u.emailVerified) {
     try { await u.getIdToken(true); } catch (e) {}
     state.justSignedUp = false;
-    $("verify-note").textContent = "";
+    $("verify-note").textContent = ""; state.verifyNoteKey = null;
     subscribeEvents();
     updateVerifyBanner();
   } else if (manual) {
-    $("verify-note").textContent = t("verifyStill");
+    $("verify-note").textContent = t("verifyStill"); state.verifyNoteKey = "verifyStill";
   }
 }
 async function resendVerification() {
   const u = state.user;
   if (!u) return;
-  try { await FB.sendEmailVerification(u); $("verify-note").textContent = t("verifySentOk"); }
-  catch (e) { $("verify-note").textContent = t("verifyFail"); }
+  try { await FB.sendEmailVerification(u); $("verify-note").textContent = t("verifySentOk"); state.verifyNoteKey = "verifySentOk"; }
+  catch (e) { $("verify-note").textContent = t("verifyFail"); state.verifyNoteKey = "verifyFail"; }
 }
 
 function wireAuth() {
@@ -1895,6 +1895,8 @@ function wireAuth() {
 /* ---------- boot ---------- */
 async function boot() {
   state.lang = "en";
+  try { if (localStorage.getItem("qrm-lang") === "ar") state.lang = "ar"; } catch (e) {}
+  state.verifyNoteKey = null;
   state.guestCache = {};
   applyI18n();
   if (!configReady()) { showView("setup"); return; }
@@ -1910,7 +1912,7 @@ async function boot() {
 
 /* ---------- wire UI ---------- */
 $("btn-setup-reload").onclick = () => location.reload();
-$("btn-lang").onclick = () => { state.lang = state.lang === "ar" ? "en" : "ar"; applyI18n(); renderEvents(); if (state.currentEventId) renderEventDetail(); };
+$("btn-lang").onclick = () => { state.lang = state.lang === "ar" ? "en" : "ar"; try { localStorage.setItem("qrm-lang", state.lang); } catch (e) {} applyI18n(); updateVerifyBanner(); if (state.verifyNoteKey) $("verify-note").textContent = t(state.verifyNoteKey); renderEvents(); if (state.currentEventId) renderEventDetail(); };
 $("btn-save-event").onclick = () => saveEvent().catch(e => alert(e.message));
 $("btn-cancel-event").onclick = resetEventForm;
 $("btn-back").onclick = () => { state.currentEventId = null; if (state.unsubGuests) state.unsubGuests(); showView("events"); renderEvents(); };
@@ -2039,7 +2041,8 @@ async function doSignUp() {
     let sent = true;
     try { await FB.sendEmailVerification(cred.user); } catch (e) { sent = false; }
     updateVerifyBanner();
-    $("verify-note").textContent = t(sent ? "verifySentOk" : "verifyFail");
+    state.verifyNoteKey = sent ? "verifySentOk" : "verifyFail";
+    $("verify-note").textContent = t(state.verifyNoteKey);
   } catch (e) {
     const code = e && e.code || "";
     err.textContent = code === "auth/email-already-in-use" ? t("emailInUse")

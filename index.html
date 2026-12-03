@@ -1243,12 +1243,13 @@ async function setEventInvitation(dataUrl) {
 /* >>> INVITATION LAYOUT CONFIG: tune here when the real design and font arrive <<< */
 const INVITE_PARAMS = {
   nameYFrac: 0.779,           // guest name: between the two gold lines above the QR box (measured: y 3190/4096)
-  nameSizeFrac: 0.042,        // guest name: font size, fraction of design width (120px at full res)
+  nameSizeFrac: 0.042,        // guest name: starting font size, fraction of design width (120px at full res)
+  nameMaxSizeFrac: 0.07,       // guest name: largest font size (cap for the grow-to-fill), fraction of design width
   nameColor: "#f8c564",       // guest name colour (Nour's shade)
   nameFont: '"Cormorant Garamond", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif', // Cormorant Garamond SemiBold Italic + Arabic fallbacks
   nameFontStyle: "italic",       // guest name style (SemiBold Italic)
   nameFontWeight: 600,           // guest name weight (SemiBold)
-  nameMaxWidthFrac: 0.46,     // long names shrink to fit between the two gold lines (gap 1364/2867)
+  nameMaxWidthFrac: 0.44,     // name fills this fraction of the width (the gap between the two gold lines, minus a small margin each side); short names grow up to nameMaxSizeFrac, long names shrink
   qrWidthFrac: 0.135,         // QR width, fraction of design width (fills the white QR box: 387px)
   qrBottomFrac: 0.073,        // gap under the QR plate, fraction of design height (plate bottom = box bottom 3797/4096)
   qrPadFrac: 0.014,           // white plate padding around the QR, fraction of design width (plate = box: 467px)
@@ -1277,8 +1278,11 @@ async function makeInvitationCanvas(g, ev) {
   let size = Math.round(W * P.nameSizeFrac);
   x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = P.nameColor;
   x.direction = /[\u0590-\u08FF]/.test(name) ? "rtl" : "ltr";
-  x.font = P.nameFontStyle + " " + P.nameFontWeight + " " + size + "px " + P.nameFont;
-  while (size > 12 && x.measureText(name).width > W * P.nameMaxWidthFrac) { size -= 2; x.font = P.nameFontStyle + " " + P.nameFontWeight + " " + size + "px " + P.nameFont; }
+  const nameFont = () => P.nameFontStyle + " " + P.nameFontWeight + " " + size + "px " + P.nameFont;
+  x.font = nameFont();
+  const maxSize = Math.round(W * P.nameMaxSizeFrac);
+  while (size < maxSize && x.measureText(name).width < W * P.nameMaxWidthFrac) { size += 2; x.font = nameFont(); } // grow to fill the gap between the lines
+  while (size > 12 && x.measureText(name).width > W * P.nameMaxWidthFrac) { size -= 2; x.font = nameFont(); } // long names shrink to fit
   x.fillText(name, W / 2, H * P.nameYFrac);
   // QR on a white rounded plate, bottom centre
   const qrW = Math.round(W * P.qrWidthFrac), pad = Math.round(W * P.qrPadFrac), plate = qrW + 2 * pad;

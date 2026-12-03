@@ -1204,7 +1204,8 @@ async function setEventLogo(dataUrl) {
 }
 
 /* ---------- invitation design (per event) ---------- */
-const INVITE_MAX_DIM = 1080, INVITE_QUALITY = 0.85, INVITE_MAX_CHARS = 900000; // data-URL length kept under the 1 MB doc limit
+const INVITE_MAX_CHARS = 900000; // data-URL length kept under the 1 MB doc limit
+const INVITE_TRIES = [[2048, 0.92], [2048, 0.85], [1600, 0.92], [1600, 0.85], [1280, 0.85], [1080, 0.85]]; // best quality first, step down only until it fits
 function renderInviteRow(ev) {
   const img = $("invite-preview");
   if (ev.invitationDesign) { img.src = ev.invitationDesign; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
@@ -1215,14 +1216,19 @@ async function fileToInviteDataUrl(file) {
   const url = URL.createObjectURL(file);
   try {
     const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const sc = Math.min(1, INVITE_MAX_DIM / Math.max(im.naturalWidth, im.naturalHeight));
-    const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const x = c.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); // JPEG has no alpha
-    x.drawImage(im, 0, 0, w, h);
-    return c.toDataURL("image/jpeg", INVITE_QUALITY);
+    let out = "";
+    for (const [dim, q] of INVITE_TRIES) {
+      const sc = Math.min(1, dim / Math.max(im.naturalWidth, im.naturalHeight));
+      const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); // JPEG has no alpha
+      x.drawImage(im, 0, 0, w, h);
+      out = c.toDataURL("image/jpeg", q);
+      if (out.length <= INVITE_MAX_CHARS) return out;
+    }
+    return out; // last resort: smallest try
   } finally { URL.revokeObjectURL(url); }
 }
 async function setEventInvitation(dataUrl) {
@@ -1254,7 +1260,7 @@ const INVITE_PARAMS = {
   qrBottomFrac: 0.073,        // gap under the QR plate, fraction of design height (plate bottom = box bottom 3797/4096)
   qrPadFrac: 0.014,           // white plate padding around the QR, fraction of design width (plate = box: 467px)
   qrPlateRadiusFrac: 0.004,   // plate corner radius, fraction of design width (box has sharp corners)
-  outType: "image/jpeg", outQuality: 0.92
+  outType: "image/jpeg", outQuality: 0.97
 };
 /* >>> end config <<< */
 const inviteImgCache = new Map();

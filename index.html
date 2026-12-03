@@ -1002,8 +1002,13 @@ function makeQrCanvas(text, size, logoImg) {
   qr.addData(text);
   qr.make();
   const n = qr.getModuleCount();
-  const cell = Math.max(2, Math.floor(size / (n + 8)));
-  const margin = cell * 4;
+  const cell = Math.max(2, Math.floor(size / (n + 4)));
+  // 2-module quiet zone (was 4): the white border around the QR is now
+  // half as wide on EVERY QR the app makes (ticket, downloads, print,
+  // invitation). 2 modules is the minimum that keeps a phone camera at
+  // the door reading reliably; the plate/box white around the canvas
+  // adds to it. Do not go below 2 without re-testing the door scan.
+  const margin = cell * 2;
   const c = document.createElement("canvas");
   c.width = c.height = n * cell + margin * 2;
   const ctx = c.getContext("2d");
@@ -1260,9 +1265,9 @@ const INVITE_PARAMS = {
   nameFontStyle: "italic",       // guest name style (SemiBold Italic)
   nameFontWeight: 600,           // guest name weight (SemiBold)
   nameMaxWidthFrac: 0.44,     // name fills this fraction of the width (the gap between the two gold lines, minus a small margin each side); short names grow up to nameMaxSizeFrac, long names shrink
-  qrWidthFrac: 0.135,         // QR width, fraction of design width (fills the white QR box: 387px)
+  qrWidthFrac: 0.1629,        // QR width, fraction of design width (467px: the canvas now fills the white QR box height exactly, so the modules are as big as the box allows)
   qrBottomFrac: 0.073,        // gap under the QR plate, fraction of design height (plate bottom = box bottom 3797/4096)
-  qrPadFrac: 0.014,           // white plate padding around the QR, fraction of design width (plate = box: 467px)
+  qrPadFrac: 0,               // no extra plate padding (was 0.014 = 40px): the QR canvas itself fills the box; the only white left around the modules is the 2-module quiet zone inside the canvas (~23px)
   qrPlateRadiusFrac: 0.004,   // plate corner radius, fraction of design width (box has sharp corners)
   outType: "image/jpeg", outQuality: 0.97
 };
